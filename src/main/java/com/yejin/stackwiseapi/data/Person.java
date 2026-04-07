@@ -1,49 +1,25 @@
 package com.yejin.stackwiseapi.data;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+
 import java.util.Objects;
 
+@AllArgsConstructor
+@Getter
+@ToString
+@NoArgsConstructor
 public class Person {
 
-    private String name;
+    private String name = "송예진";
 
     private Integer age;
 
     private Double height;
 
     private  Gender gender;
-
-    public Person(String name, Integer age, Double height, Gender gender) {
-        this.name = name;
-        this.age = age;
-        this.height = height;
-        this.gender = gender;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public Integer getAge() {
-        return age;
-    }
-
-    public Double getHeight() {
-        return height;
-    }
-
-    public Gender getGender() {
-        return gender;
-    }
-
-    @Override
-    public String toString() {
-        return "Person{" +
-            "name='" + name + '\'' +
-            ", age=" + age +
-            ", height=" + height +
-            ", gender=" + gender +
-            '}';
-    }
 
     @Override
     public boolean equals(Object o) {

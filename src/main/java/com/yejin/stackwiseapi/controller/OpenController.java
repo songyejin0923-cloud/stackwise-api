@@ -1,6 +1,5 @@
 package com.yejin.stackwiseapi.controller;
 
-import com.yejin.stackwiseapi.data.Gender;
 import com.yejin.stackwiseapi.data.Person;
 import com.yejin.stackwiseapi.dto.PersonCreateRequest;
 import org.springframework.web.bind.annotation.*;
@@ -68,6 +67,12 @@ public class OpenController {
     public String person(
         @PathVariable long id
     ) {
+        Person createdPerson = new Person();
+        System.out.println(createdPerson);
+
+        if (!persons.isEmpty()){
+            Person person = persons.getFirst();
+        }
         return "person id: " + id;
     }
 
