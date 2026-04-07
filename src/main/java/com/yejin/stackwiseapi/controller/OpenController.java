@@ -1,14 +1,19 @@
 package com.yejin.stackwiseapi.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.yejin.stackwiseapi.data.Gender;
+import com.yejin.stackwiseapi.data.Person;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 public class OpenController {
 
+    private List<Person> persons = new ArrayList<>();
+
     @GetMapping("/")
-    public String hello(){
+    public String hello() {
         return "hello world";
     }
 
@@ -23,7 +28,42 @@ public class OpenController {
 
 
     @GetMapping("/health")
-    public String health(){
+    public String health() {
         return "OK";
     }
+
+    @PostMapping("/persons")
+    public String addPerson(){
+        System.out.println("POST /persons 호출");
+
+        Person person = new Person("최종수", 21, 93.0, Gender.MALE);
+//        System.out.println(person);
+        persons.add(person);
+        return "OK";
+    }
+
+    @GetMapping("/persons")
+    public String persons() {
+        System.out.println("GET /persons 호출");
+
+//        Person person = persons.get(0);
+//        System.out.println(person);
+        System.out.println(persons);
+
+        Person person1 = persons.get(0);
+        Person person2 = persons.get(1);
+
+        System.out.println(person1.equals(person2));
+        System.out.println(person1 == person2);
+        return "OK";
+//        return "";
+    }
+
+    @GetMapping("/persons/{id}")
+    public String person(
+        @PathVariable long id
+    ) {
+        return "person id: " + id;
+    }
+
 }
