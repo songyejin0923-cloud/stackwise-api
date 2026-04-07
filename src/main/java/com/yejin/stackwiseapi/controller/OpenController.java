@@ -5,6 +5,8 @@ import com.yejin.stackwiseapi.dto.PersonCreateRequest;
 import com.yejin.stackwiseapi.dto.PersonUpdateRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -95,7 +97,7 @@ public class OpenController {
     public Person updatePerson(
         @PathVariable int index,
         @Valid @RequestBody PersonUpdateRequest request
-        ){
+    ) {
 
         if (!persons.isEmpty()) {
             Person targetPerson = persons.get(index);
@@ -117,7 +119,7 @@ public class OpenController {
     public Person updatePerson2(
         @PathVariable int index,
         @RequestParam String newName
-    ){
+    ) {
 
         if (!persons.isEmpty()) {
             Person targetPerson = persons.get(index);
@@ -132,5 +134,26 @@ public class OpenController {
         }
     }
 
+    @DeleteMapping("/persons/{index}")
+//    public int deletePerson(@PathVariable int index) { //클라이언트가 삭제된 index를 받기 원할때
+//    public Person deletePerson(@PathVariable int index) { //삭제된 유저 정보를index를 받기 원할때
+//    public void deletePerson(@PathVariable int index) { //기본 설계
+    public ResponseEntity<Void> deletePerson(@PathVariable int index) { //기본 설계+http헤더 조정
+        if (!persons.isEmpty()) {
 
+            persons.remove(index);
+            log.info("유저 삭제 완료: {}", index);
+
+//            return index;
+
+//            return ResponseEntity.ok().build();
+            return ResponseEntity.noContent().build();
+//            return ResponseEntity.status(204).build();
+//            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        } else {
+            log.warn("해당 사람은 없습니다-{}", index);
+            throw new RuntimeException("해당 사람은 없습니다.");
+        }
+    }
 }
+
