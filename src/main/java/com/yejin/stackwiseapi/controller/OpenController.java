@@ -112,4 +112,25 @@ public class OpenController {
             throw new RuntimeException("해당 사람은 없습니다.");
         }
     }
+
+    @PatchMapping("/persons/{index}")
+    public Person updatePerson2(
+        @PathVariable int index,
+        @RequestParam String newName
+    ){
+
+        if (!persons.isEmpty()) {
+            Person targetPerson = persons.get(index);
+            targetPerson.setName(newName);
+
+            log.info("유저 이름 업데이트 완료");
+
+            return targetPerson;
+        } else {
+            log.warn("해당 사람은 없습니다-{}", index);
+            throw new RuntimeException("해당 사람은 없습니다.");
+        }
+    }
+
+
 }
