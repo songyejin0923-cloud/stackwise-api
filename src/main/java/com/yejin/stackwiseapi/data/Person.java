@@ -6,6 +6,7 @@ import java.util.Objects;
 
 @AllArgsConstructor
 @Getter
+@Setter
 @ToString
 @NoArgsConstructor
 @Builder

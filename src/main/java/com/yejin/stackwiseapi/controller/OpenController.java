@@ -2,6 +2,7 @@ package com.yejin.stackwiseapi.controller;
 
 import com.yejin.stackwiseapi.data.Person;
 import com.yejin.stackwiseapi.dto.PersonCreateRequest;
+import com.yejin.stackwiseapi.dto.PersonUpdateRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -36,17 +37,18 @@ public class OpenController {
     }
 
     @PostMapping("/persons")
-    public String addPerson(
+    public Person addPerson(
         @Valid @RequestBody PersonCreateRequest request
     ) {
         System.out.println("POST /persons 호출");
         System.out.println(request);
 //        persons.add(new Person(request.getName(), request.getAge(), request.getHeight(), request.getGender()));
-        persons.add(request.toPerson());
+        Person newPerson = request.toPerson();
+        persons.add(newPerson);
 //        Person person = new Person("최종수", 21, 93.0, Gender.MALE);
 //        System.out.println(person);
 //        persons.add(person);
-        return "OK";
+        return newPerson;
     }
 
     @GetMapping("/persons")
@@ -89,4 +91,25 @@ public class OpenController {
         }
     }
 
+    @PutMapping("/persons/{index}")
+    public Person updatePerson(
+        @PathVariable int index,
+        @Valid @RequestBody PersonUpdateRequest request
+        ){
+
+        if (!persons.isEmpty()) {
+            Person targetPerson = persons.get(index);
+            targetPerson.setName(request.getName());
+            targetPerson.setAge(request.getAge());
+            targetPerson.setGender(request.getGender());
+            targetPerson.setHeight(request.getHeight());
+
+            log.info("유저 정보 업데이트 완료");
+
+            return targetPerson;
+        } else {
+            log.warn("해당 사람은 없습니다-{}", index);
+            throw new RuntimeException("해당 사람은 없습니다.");
+        }
+    }
 }
