@@ -1,9 +1,6 @@
 package com.yejin.stackwiseapi.data;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import lombok.*;
 
 import java.util.Objects;
 
@@ -11,6 +8,7 @@ import java.util.Objects;
 @Getter
 @ToString
 @NoArgsConstructor
+@Builder
 public class Person {
 
     private String name = "송예진";

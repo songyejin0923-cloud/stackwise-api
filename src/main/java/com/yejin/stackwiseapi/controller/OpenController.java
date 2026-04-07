@@ -70,6 +70,11 @@ public class OpenController {
         Person createdPerson = new Person();
         System.out.println(createdPerson);
 
+        Person newPerson = Person.builder()
+            .name("송예진")
+            .age(21)
+            .build();
+
         if (!persons.isEmpty()){
             Person person = persons.getFirst();
         }
