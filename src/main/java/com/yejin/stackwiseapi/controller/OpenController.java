@@ -3,6 +3,7 @@ package com.yejin.stackwiseapi.controller;
 import com.yejin.stackwiseapi.data.Person;
 import com.yejin.stackwiseapi.dto.PersonCreateRequest;
 import com.yejin.stackwiseapi.dto.PersonUpdateRequest;
+import com.yejin.stackwiseapi.exception.custom.PersonNotFoundException;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -89,7 +90,7 @@ public class OpenController {
             log.warn("해당 사람은 없습니다-{}", index);
             log.info("해당 사람은 없습니다-{}", index);
             log.debug("해당 사람은 없습니다-{}", index);
-            throw new RuntimeException("해당 사람은 없습니다.");
+            throw new PersonNotFoundException("해당 사람은 없습니다.");
         }
     }
 
@@ -111,7 +112,7 @@ public class OpenController {
             return targetPerson;
         } else {
             log.warn("해당 사람은 없습니다-{}", index);
-            throw new RuntimeException("해당 사람은 없습니다.");
+            throw new PersonNotFoundException("해당 사람은 없습니다.", 999);
         }
     }
 
