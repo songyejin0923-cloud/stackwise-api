@@ -1,6 +1,7 @@
 package com.yejin.stackwiseapi.dto;
 
 import com.yejin.stackwiseapi.data.Gender;
+import com.yejin.stackwiseapi.data.Person;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.ToString;
@@ -17,5 +18,9 @@ public class PersonCreateRequest {
     private Double height;
 
     private Gender gender;
+
+    public Person toPerson() {
+        return new Person(name, age, height, gender);
+    }
 
 }

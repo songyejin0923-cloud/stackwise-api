@@ -38,8 +38,8 @@ public class OpenController {
         ){
         System.out.println("POST /persons 호출");
         System.out.println(request);
-        persons.add(new Person(request.getName(), request.getAge(), request.getHeight(), request.getGender()));
-
+//        persons.add(new Person(request.getName(), request.getAge(), request.getHeight(), request.getGender()));
+        persons.add(request.toPerson());
 //        Person person = new Person("최종수", 21, 93.0, Gender.MALE);
 //        System.out.println(person);
 //        persons.add(person);
