@@ -2,6 +2,7 @@ package com.yejin.stackwiseapi.controller;
 
 import com.yejin.stackwiseapi.data.Person;
 import com.yejin.stackwiseapi.dto.PersonCreateRequest;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ public class OpenController {
 
     @PostMapping("/persons")
     public String addPerson(
-        @RequestBody PersonCreateRequest request
+        @Valid @RequestBody PersonCreateRequest request
     ) {
         System.out.println("POST /persons 호출");
         System.out.println(request);
