@@ -1,0 +1,52 @@
+plugins {
+    java
+    id("org.springframework.boot") version "4.0.5"
+    id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "com.yejin"
+version = "0.0.1-SNAPSHOT"
+description = "stackwise-api"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    //web
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+
+    //lombok
+    compileOnly("org.projectlombok:lombok")
+    annotationProcessor("org.projectlombok:lombok")
+    testCompileOnly("org.projectlombok:lombok")
+    testAnnotationProcessor("org.projectlombok:lombok")
+
+    //swagger
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.2")
+
+    //validation(검증도구)
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
+
+    //JUnit(테스트도구)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // DB
+//    runtimeOnly("com.mysql:mysql-connector-j")
+
+    // JPA
+//    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+//    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
+}
