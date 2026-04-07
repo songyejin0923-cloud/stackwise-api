@@ -35,7 +35,7 @@ public class OpenController {
     @PostMapping("/persons")
     public String addPerson(
         @RequestBody PersonCreateRequest request
-        ){
+    ) {
         System.out.println("POST /persons 호출");
         System.out.println(request);
 //        persons.add(new Person(request.getName(), request.getAge(), request.getHeight(), request.getGender()));
@@ -63,9 +63,9 @@ public class OpenController {
 //        return "";
     }
 
-    @GetMapping("/persons/{id}")
-    public String person(
-        @PathVariable long id
+    @GetMapping("/persons/{index}")
+    public Person person(
+        @PathVariable int index
     ) {
         Person createdPerson = new Person();
         System.out.println(createdPerson);
@@ -75,10 +75,11 @@ public class OpenController {
             .age(21)
             .build();
 
-        if (!persons.isEmpty()){
-            Person person = persons.getFirst();
+        if (!persons.isEmpty()) {
+            return persons.get(index);
+        } else {
+            throw new RuntimeException("해당 사람은 없습니다.");
         }
-        return "person id: " + id;
     }
 
 }
