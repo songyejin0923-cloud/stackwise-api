@@ -1,3 +1,11 @@
 spring:
   application:
     name: stackwise-api
+
+logging:
+  level:
+    root: info #default
+    com:
+      yejin:
+        stackwiseapi:
+          controller: debug

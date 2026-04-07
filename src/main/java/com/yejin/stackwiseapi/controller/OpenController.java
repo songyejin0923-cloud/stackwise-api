@@ -3,11 +3,13 @@ package com.yejin.stackwiseapi.controller;
 import com.yejin.stackwiseapi.data.Person;
 import com.yejin.stackwiseapi.dto.PersonCreateRequest;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @RestController
 public class OpenController {
 
@@ -79,6 +81,10 @@ public class OpenController {
         if (!persons.isEmpty()) {
             return persons.get(index);
         } else {
+            log.error("해당 사람은 없습니다-{}", index);
+            log.warn("해당 사람은 없습니다-{}", index);
+            log.info("해당 사람은 없습니다-{}", index);
+            log.debug("해당 사람은 없습니다-{}", index);
             throw new RuntimeException("해당 사람은 없습니다.");
         }
     }
