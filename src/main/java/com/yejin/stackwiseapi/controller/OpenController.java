@@ -131,7 +131,7 @@ public class OpenController {
             return targetPerson;
         } else {
             log.warn("해당 사람은 없습니다-{}", index);
-            throw new RuntimeException("해당 사람은 없습니다.");
+            throw new PersonNotFoundException("해당 사람은 없습니다.");
         }
     }
 
@@ -153,7 +153,7 @@ public class OpenController {
 //            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         } else {
             log.warn("해당 사람은 없습니다-{}", index);
-            throw new RuntimeException("해당 사람은 없습니다.");
+            throw new PersonNotFoundException("해당 사람은 없습니다.");
         }
     }
 }
