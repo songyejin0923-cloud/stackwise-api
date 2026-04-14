@@ -1,5 +1,6 @@
 package com.yejin.stackwiseapi.exception;
 
+import com.yejin.stackwiseapi.exception.custom.BookNotFoundException;
 import com.yejin.stackwiseapi.exception.custom.PersonNotFoundException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -20,4 +21,8 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(400, e.getMessage(), LocalDateTime.now());
     }
 
+    @ExceptionHandler(BookNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleBookNotFoundException(BookNotFoundException e) {
+        return ResponseEntity.status(e.getCode()).body(new com.yejin.stackwiseapi.exception.ErrorResponse(e.getCode(), e.getMessage(), LocalDateTime.now()));
+    }
 }
