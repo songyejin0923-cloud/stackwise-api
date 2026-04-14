@@ -1,20 +1,18 @@
 package com.yejin.stackwiseapi.repository;
 
 import com.yejin.stackwiseapi.data.Book;
-import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Repository
 public class MemoryBookRepository implements BookRepository {
 
     private final List<Book> store = new ArrayList<>();
 
     @Override
-    public Book save(Book Book) {
-        store.add(Book);
-        return Book;
+    public Book save(Book book) {
+        store.add(book);
+        return book;
     }
 
     @Override
