@@ -16,7 +16,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/bookRepository")
+@RequestMapping("/api/books")
 public class BookController {
 
     private final BookRepository bookRepository;
