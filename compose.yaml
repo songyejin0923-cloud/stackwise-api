@@ -1,0 +1,18 @@
+services:
+  mysql:
+    image: 'mysql:8.0'
+    container_name: 'Stackwise-Mysql'
+    restart: unless-stopped
+    environment:
+      - 'MYSQL_DATABASE=stackwise-db'
+      - 'MYSQL_PASSWORD=secret'
+      - 'MYSQL_ROOT_PASSWORD=verysecret'
+      - 'MYSQL_USER=yejin'
+    ports:
+      - '3306:3306'
+    volumes:
+      - stackwise_mysql_data:/var/lib/mysql
+
+volumes:
+  stackwise_mysql_data:
+    driver: local

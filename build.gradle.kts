@@ -45,6 +45,9 @@ dependencies {
     // JPA
 //    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 //    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+
+    // Docker
+    runtimeOnly("org.springframework.boot:spring-boot-docker-compose")
 }
 
 tasks.withType<Test> {
