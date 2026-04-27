@@ -2,6 +2,27 @@ spring:
   application:
     name: stackwise-api
 
+springdoc:
+  #Swagger UI 설정
+  swagger-ui:
+#    path: /swagger-ui.html
+    path: /yejinggolcho               # Swagger UI 경로
+    disable-swagger-default-url: true # 기본 Path 바꾸려면 항상 이 값을 활성화
+    tags-sorter: alpha                # 태그 알파벳 정렬
+    operations-sorter: alpha          # HTTP method 순서로 정렬 (DELETE, GET, PATCH, POST, PUT)
+    doc-expansion: list               # 기본 펼침 상태 (none:접힘, list: 태그만, full: 전체)
+    default-models-expand-depth: 1    # 하단 schema 펼침 깊이 (-1: 숨김, 0: 접힘, 1: 펼침)
+    display-request-duration: true    # 요청 소요 시간 표시
+    try-it-out-enabled: true          # Try it out 버튼 기본 활성화
+    filter: true                      # 검색 필터 표시
+
+#API 문서 설정
+  api-docs:
+    path: /v3/api-docs                # OpenAPI JSON 경로
+
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
+
 logging:
   level:
     root: info #default
