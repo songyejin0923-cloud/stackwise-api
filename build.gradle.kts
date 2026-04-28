@@ -40,7 +40,10 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     // DB
-//    runtimeOnly("com.mysql:mysql-connector-j")
+    runtimeOnly("com.mysql:mysql-connector-j")
+
+    // 1. JDBC(Java DataBase Connectivity)
+    implementation("org.springframework.boot:spring-boot-starter-jdbc")
 
     // JPA
 //    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
