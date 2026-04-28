@@ -52,13 +52,9 @@ public class JdbcExample {
 
         String sql = "INSERT INTO members (name, email, age) VALUES (?, ?, ?)";
 
-        Connection conn = null;
-        PreparedStatement pstmt = null;
-
-        try {
-            conn = getConnection();
-            pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)
+        ) {
             pstmt.setString(1, name);
             pstmt.setString(2, email);
             pstmt.setInt(3, age);
@@ -74,21 +70,6 @@ public class JdbcExample {
             }
         } catch (SQLException e) {
             System.err.println("등록실패: " + e.getMessage());
-        } finally {
-            if (conn != null) {
-                try {
-                    conn.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
-            if (pstmt != null) {
-                try {
-                    pstmt.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
         }
     }
 
