@@ -69,22 +69,126 @@ public class JdbcExample {
                 }
             }
         } catch (SQLException e) {
-            System.err.println("등록실패: " + e.getMessage());
+            System.err.println("등록 실패: " + e.getMessage());
         }
     }
 
     private void selectAllMembers() {
+        System.out.println();
+        System.out.println("[전체 회원 목록]");
 
+        String sql = "SELECT id, name, email, age, created_at FROM members ORDER BY id";
+
+        try (Connection conn = getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)
+        ) {
+            boolean hasData = false;
+            while (rs.next()) {
+                hasData = true;
+                System.out.printf(
+                    "ID: %d, 이름: %s, 이메일: %s, 나이: %d%n",
+                    rs.getLong("id"),
+                    rs.getString("name"),
+                    rs.getString("email"),
+                    rs.getInt("age")
+                );
+            }
+
+            if (!hasData) {
+                System.out.println("데이터가 없습니다.");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("조회 실패: " + e.getMessage());
+        }
     }
 
     private void selectMemberById() {
+        System.out.println();
+        System.out.println("[회원검색]");
 
+        long id = readLong("검색할 ID: ");
+
+        String sql = "SELECT id, name, email, age, created_at FROM members WHERE id = ?";
+
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+        ) {
+            pstmt.setLong(1, id);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    System.out.println("ID: " + rs.getLong("id"));
+                    System.out.println("이름: " + rs.getString("name"));
+                    System.out.println("이메일: " + rs.getString("email"));
+                    System.out.println("나이: " + rs.getInt("age"));
+                    System.out.println("생성일: " + rs.getTimestamp("created_at"));
+                } else {
+                    System.out.println("ID: " + id + "인 회원을 찾을 수 없습니다.");
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("조회 실패: " + e.getMessage());
+        }
     }
 
     private void updateMember() {
+        System.out.println();
+        System.out.println("[회원수정]");
+
+        long id = readLong("수정할 회원 ID: ");
+
+        if (!memberExist(id)) {
+            System.out.println("ID " + id + "인 회원을 찾을 수 없습니다.");
+            return;
+        }
+
+        String name = readString("새 이름: ");
+        int age = readInt("새 나이: ");
+
+        String sql = "UPDATE members SET name = ?, age = ? WHERE id = ?";
+
+        try (
+            Connection conn = getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(sql)
+        ) {
+            pstmt.setString(1, name);
+            pstmt.setInt(2, age);
+            pstmt.setLong(3, id);
+
+
+            int affectedRows = pstmt.executeUpdate();
+
+            if (affectedRows > 0) {
+                System.out.println("회원 정보 수정 완료");
+            } else {
+                System.out.println("수정된 데이터가 없습니다.");
+            }
+        } catch (SQLException e) {
+            System.out.println("수정 실패: " + e.getMessage());
+        }
     }
 
     private void deleteMember() {
+        System.out.println();
+        System.out.println("[회원 삭제]");
+
+        long id = readLong("삭제할 회원 ID: ");
+
+        if (!memberExist(id)){
+            System.out.println("ID: "+ id + "인 회원을 찾을 수 없습니다.");
+            return;
+        }
+
+        String confirm = readString("정말 삭제하시겠습니까? (y/n): ");
+        if (!confirm.equalsIgnoreCase("y")){
+            System.out.println("삭제가 취소되었습니다.");
+            return;
+        }
+
+        // TODO: 숙제 - 혼자 해보기(hint: update와 비슷함)
+
     }
 
     private void printMenu() {
@@ -102,6 +206,23 @@ public class JdbcExample {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
+    private boolean memberExist(long id) {
+        String sql = "SELECT 1 FROM members WHERE id =?";
+
+        try (
+            Connection conn = getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(sql)
+        ) {
+            pstmt.setLong(1, id);
+
+            try(ResultSet rs = pstmt.executeQuery()) {
+                return true;
+            }
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
     private int readInt(String prompt) {
         while (true) {
             try {
@@ -116,5 +237,16 @@ public class JdbcExample {
     private String readString(String prompt) {
         System.out.print(prompt);
         return scanner.nextLine().trim();
+    }
+
+    private long readLong(String prompt) {
+        while (true) {
+            try {
+                System.out.print(prompt);
+                return Long.parseLong(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.err.println("숫자를 입력해주세요.");
+            }
+        }
     }
 }
