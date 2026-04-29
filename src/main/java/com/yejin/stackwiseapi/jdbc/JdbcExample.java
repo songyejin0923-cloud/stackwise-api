@@ -1,7 +1,8 @@
 package com.yejin.stackwiseapi.jdbc;
 
+import com.yejin.stackwiseapi.jdbc.util.JdbcConnectionUtil;
+
 import java.sql.*;
-import java.util.Scanner;
 
 /**
  * JDBC CRUD 연습 예제 클래스
@@ -13,11 +14,7 @@ import java.util.Scanner;
  */
 public class JdbcExample {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/stackwise-db?serverTimezone=Asia/Seoul";
-    private final static String USER = System.getenv("MYSQL_USER");
-    private static final String PASSWORD = System.getenv("MYSQL_PASSWORD");
-
-    private final Scanner scanner = new Scanner(System.in);
+    private final JdbcConnectionUtil util = new JdbcConnectionUtil();
 
     enum MenuAction {
         SELECT_ALL(1, "전체 회원 조회"),
@@ -63,7 +60,7 @@ public class JdbcExample {
 
         while (true) {
             MenuAction.printMenu();
-            int choice = readInt("선택: ");
+            int choice = util.readInt("선택: ");
             MenuAction action = MenuAction.fromValue(choice);
 
             if (action == null) {
@@ -91,13 +88,13 @@ public class JdbcExample {
         System.out.println();
         System.out.println("[회원등록]");
 
-        String name = readString("이름: ");
-        String email = readString("이메일: ");
-        int age = readInt("나이: ");
+        String name = util.readString("이름: ");
+        String email = util.readString("이메일: ");
+        int age = util.readInt("나이: ");
 
         String sql = "INSERT INTO members (name, email, age) VALUES (?, ?, ?)";
 
-        try (Connection conn = getConnection();
+        try (Connection conn = util.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)
         ) {
             pstmt.setString(1, name);
@@ -124,7 +121,7 @@ public class JdbcExample {
 
         String sql = "SELECT id, name, email, age, created_at FROM members ORDER BY id";
 
-        try (Connection conn = getConnection();
+        try (Connection conn = util.getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)
         ) {
@@ -153,11 +150,11 @@ public class JdbcExample {
         System.out.println();
         System.out.println("[회원검색]");
 
-        long id = readLong("검색할 ID: ");
+        long id = util.readLong("검색할 ID: ");
 
         String sql = "SELECT id, name, email, age, created_at FROM members WHERE id = ?";
 
-        try (Connection conn = getConnection();
+        try (Connection conn = util.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
         ) {
             pstmt.setLong(1, id);
@@ -182,20 +179,20 @@ public class JdbcExample {
         System.out.println();
         System.out.println("[회원수정]");
 
-        long id = readLong("수정할 회원 ID: ");
+        long id = util.readLong("수정할 회원 ID: ");
 
         if (!memberExist(id)) {
             System.out.println("ID " + id + "인 회원을 찾을 수 없습니다.");
             return;
         }
 
-        String name = readString("새 이름: ");
-        int age = readInt("새 나이: ");
+        String name = util.readString("새 이름: ");
+        int age = util.readInt("새 나이: ");
 
         String sql = "UPDATE members SET name = ?, age = ? WHERE id = ?";
 
         try (
-            Connection conn = getConnection();
+            Connection conn = util.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)
         ) {
             pstmt.setString(1, name);
@@ -219,14 +216,14 @@ public class JdbcExample {
         System.out.println();
         System.out.println("[회원 삭제]");
 
-        long id = readLong("삭제할 회원 ID: ");
+        long id = util.readLong("삭제할 회원 ID: ");
 
         if (!memberExist(id)) {
             System.out.println("ID: " + id + "인 회원을 찾을 수 없습니다.");
             return;
         }
 
-        String confirm = readString("정말 삭제하시겠습니까? (y/n): ");
+        String confirm = util.readString("정말 삭제하시겠습니까? (y/n): ");
         if (!confirm.equalsIgnoreCase("y")) {
             System.out.println("삭제가 취소되었습니다.");
             return;
@@ -237,7 +234,7 @@ public class JdbcExample {
         String sql = "DELETE FROM members WHERE id = ?";
 
         try (
-            Connection conn = getConnection();
+            Connection conn = util.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)
         ) {
             pstmt.setLong(1, id);
@@ -256,15 +253,11 @@ public class JdbcExample {
 
     }
 
-    private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
-    }
-
     private boolean memberExist(long id) {
         String sql = "SELECT 1 FROM members WHERE id =?";
 
         try (
-            Connection conn = getConnection();
+            Connection conn = util.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)
         ) {
             pstmt.setLong(1, id);
@@ -277,30 +270,4 @@ public class JdbcExample {
         }
     }
 
-    private int readInt(String prompt) {
-        while (true) {
-            try {
-                System.out.print(prompt);
-                return Integer.parseInt(scanner.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.err.println("숫자를 입력해주세요.");
-            }
-        }
-    }
-
-    private String readString(String prompt) {
-        System.out.print(prompt);
-        return scanner.nextLine().trim();
-    }
-
-    private long readLong(String prompt) {
-        while (true) {
-            try {
-                System.out.print(prompt);
-                return Long.parseLong(scanner.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.err.println("숫자를 입력해주세요.");
-            }
-        }
-    }
 }

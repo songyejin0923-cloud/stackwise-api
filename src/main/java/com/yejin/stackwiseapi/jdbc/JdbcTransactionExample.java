@@ -1,14 +1,12 @@
 package com.yejin.stackwiseapi.jdbc;
 
+import com.yejin.stackwiseapi.jdbc.util.JdbcConnectionUtil;
+
 import java.sql.*;
-import java.util.Scanner;
 
 public class JdbcTransactionExample {
-    private static final String URL = "jdbc:mysql://localhost:3306/stackwise-db?serverTimezone=Asia/Seoul";
-    private final static String USER = System.getenv("MYSQL_USER");
-    private static final String PASSWORD = System.getenv("MYSQL_PASSWORD");
 
-    private final Scanner scanner = new Scanner(System.in);
+    private final JdbcConnectionUtil util = new JdbcConnectionUtil();
 
     enum MenuAction {
         SHOW_ACCOUNTS(1, "전체 계좌 조회"),
@@ -53,7 +51,7 @@ public class JdbcTransactionExample {
 
         while (true) {
             MenuAction.printMenu();
-            int choice = readInt("선택: ");
+            int choice = util.readInt("선택: ");
             MenuAction action = MenuAction.fromValue(choice);
 
             if (action == null) {
@@ -82,7 +80,7 @@ public class JdbcTransactionExample {
 
         String sql = "SELECT id, owner_name, balance FROM accounts ORDER BY id";
 
-        try (Connection conn = getConnection();
+        try (Connection conn = util.getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql);
         ) {
@@ -111,13 +109,13 @@ public class JdbcTransactionExample {
         System.out.println("[계좌 이체 - 트랜잭션 사용]");
         System.out.println("(출금 -> 입금이 하나의 트랜잭션으로 처리됨)");
 
-        long fromId = readLong("출금 계좌 ID: ");
-        long toId = readLong("입금 계좌 ID: ");
-        long amount = readLong("이체 금액: ");
+        long fromId = util.readLong("출금 계좌 ID: ");
+        long toId = util.readLong("입금 계좌 ID: ");
+        long amount = util.readLong("이체 금액: ");
 
         Connection conn = null;
         try {
-            conn = getConnection();
+            conn = util.getConnection();
 
             // 트랜잭션 시작: Auto-commit 비활성화
             conn.setAutoCommit(false);
@@ -207,11 +205,11 @@ public class JdbcTransactionExample {
         System.out.println("(출금과 입금이 각각 별도로 커밋됨 - 위험!)");
         System.out.println("※ 잔액보다 큰 금액 입력 시 마이너스 잔액 발생!");
 
-        long fromId = readLong("출금 계좌 ID: ");
-        long toId = readLong("입금 계좌 ID: ");
-        long amount = readLong("이체 금액: ");
+        long fromId = util.readLong("출금 계좌 ID: ");
+        long toId = util.readLong("입금 계좌 ID: ");
+        long amount = util.readLong("이체 금액: ");
 
-        try (Connection conn = getConnection()) {
+        try (Connection conn = util.getConnection()) {
             // Auto-commit이 기본값(true)이므로 각 UPDATE가 즉시 커밋됨
 
             // 1단계: 출금 (즉시 커밋!)
@@ -272,7 +270,7 @@ public class JdbcTransactionExample {
             WHERE id IN (1, 2, 3)
             """;
 
-        try (Connection conn = getConnection();
+        try (Connection conn = util.getConnection();
              Statement stmt = conn.createStatement()) {
 
             stmt.executeUpdate(sql);
@@ -280,33 +278,6 @@ public class JdbcTransactionExample {
             System.out.println("   홍길동: 100,000원 / 김영희: 50,000원 / 이철수: 30,000원");
         } catch (SQLException e) {
             System.err.println("초기화 실패: " + e.getMessage());
-        }
-    }
-
-    // ==================== 유틸리티 ====================
-    private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
-    }
-
-    private int readInt(String prompt) {
-        while (true) {
-            try {
-                System.out.print(prompt);
-                return Integer.parseInt(scanner.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.out.println("숫자를 입력해주세요.");
-            }
-        }
-    }
-
-    private long readLong(String prompt) {
-        while (true) {
-            try {
-                System.out.print(prompt);
-                return Long.parseLong(scanner.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.out.println("숫자를 입력해주세요.");
-            }
         }
     }
 }
