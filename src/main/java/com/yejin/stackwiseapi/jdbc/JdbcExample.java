@@ -6,8 +6,8 @@ import java.util.Scanner;
 public class JdbcExample {
 
     private static final String URL = "jdbc:mysql://localhost:3306/stackwise-db?serverTimezone=Asia/Seoul";
-    private final static String USER = "yejin";
-    private static final String PASSWORD = "secret";
+    private final static String USER = System.getenv("MYSQL_USER");
+    private static final String PASSWORD = System.getenv("MYSQL_PASSWORD");
 
     private final Scanner scanner = new Scanner(System.in);
 
