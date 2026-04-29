@@ -11,6 +11,40 @@ public class JdbcExample {
 
     private final Scanner scanner = new Scanner(System.in);
 
+    enum MenuAction {
+        SELECT_ALL(1, "전체 회원 조회"),
+        SELECT_BY_ID(2, "회원 검색"),
+        INSERT(3, "회원 등록"),
+        UPDATE(4, "회원 수정"),
+        DELETE(5, "회원 삭제"),
+        EXIT(6, "종료");
+
+        private final int value;
+        private final String label;
+
+        MenuAction(int value, String label) {
+            this.value = value;
+            this.label = label;
+        }
+
+        public static MenuAction fromValue(int value) {
+            for (MenuAction action : values()) {
+                if (action.value == value) {
+                    return action;
+                }
+            }
+            return null;
+        }
+
+        public static void printMenu() {
+            System.out.println();
+            System.out.println("=== 메뉴 ===");
+            for (MenuAction action : values()) {
+                System.out.println(action.value + ". " + action.label);
+            }
+        }
+    }
+
     public static void main(String[] args) {
         JdbcExample app = new JdbcExample();
         app.run();
@@ -20,23 +54,26 @@ public class JdbcExample {
         System.out.println("JDBC CRUD 연습프로그램");
 
         while (true) {
-            printMenu();
+            MenuAction.printMenu();
             int choice = readInt("선택: ");
+            MenuAction action = MenuAction.fromValue(choice);
 
-            switch (choice) {
-                case 1 -> selectAllMembers();
-                case 2 -> selectMemberById();
-                case 3 -> insertMember();
-                case 4 -> updateMember();
-                case 5 -> deleteMember();
-                case 0 -> {
+            if (action == null) {
+                System.out.println();
+                System.err.println("잘못된 선택입니다. 다시 시도하세요.");
+                continue;
+            }
+
+            switch (action) {
+                case SELECT_ALL-> selectAllMembers();
+                case SELECT_BY_ID -> selectMemberById();
+                case INSERT -> insertMember();
+                case UPDATE -> updateMember();
+                case DELETE -> deleteMember();
+                case EXIT -> {
                     System.out.println();
                     System.out.println("프로그램을 종료합니다.");
                     return;
-                }
-                default -> {
-                    System.out.println();
-                    System.err.println("잘못된 선택입니다. 다시 시도하세요.");
                 }
             }
         }
@@ -176,13 +213,13 @@ public class JdbcExample {
 
         long id = readLong("삭제할 회원 ID: ");
 
-        if (!memberExist(id)){
-            System.out.println("ID: "+ id + "인 회원을 찾을 수 없습니다.");
+        if (!memberExist(id)) {
+            System.out.println("ID: " + id + "인 회원을 찾을 수 없습니다.");
             return;
         }
 
         String confirm = readString("정말 삭제하시겠습니까? (y/n): ");
-        if (!confirm.equalsIgnoreCase("y")){
+        if (!confirm.equalsIgnoreCase("y")) {
             System.out.println("삭제가 취소되었습니다.");
             return;
         }
@@ -211,17 +248,6 @@ public class JdbcExample {
 
     }
 
-    private void printMenu() {
-        System.out.println();
-        System.out.println("=== 메뉴 ===");
-        System.out.println("1. 전체 회원 조회");
-        System.out.println("2. 회원 검색 (ID)");
-        System.out.println("3. 회원 등록");
-        System.out.println("4. 회원 수정");
-        System.out.println("5. 회원 삭제");
-        System.out.println("0. 종료");
-    }
-
     private Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
@@ -235,7 +261,7 @@ public class JdbcExample {
         ) {
             pstmt.setLong(1, id);
 
-            try(ResultSet rs = pstmt.executeQuery()) {
+            try (ResultSet rs = pstmt.executeQuery()) {
                 return true;
             }
         } catch (SQLException e) {
