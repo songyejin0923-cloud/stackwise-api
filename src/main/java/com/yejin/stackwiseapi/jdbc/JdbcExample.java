@@ -3,6 +3,14 @@ package com.yejin.stackwiseapi.jdbc;
 import java.sql.*;
 import java.util.Scanner;
 
+/**
+ * JDBC CRUD 연습 예제 클래스
+ * <pre>
+ * <font color="green"><b>송예진</b> 천재</font>
+ * </pre>
+ * @since 2026-04-29
+ * @author 송예진
+ */
 public class JdbcExample {
 
     private static final String URL = "jdbc:mysql://localhost:3306/stackwise-db?serverTimezone=Asia/Seoul";
