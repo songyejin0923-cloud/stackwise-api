@@ -189,6 +189,26 @@ public class JdbcExample {
 
         // TODO: 숙제 - 혼자 해보기(hint: update와 비슷함)
 
+        String sql = "DELETE FROM members WHERE id = ?";
+
+        try (
+            Connection conn = getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(sql)
+        ) {
+            pstmt.setLong(1, id);
+
+
+            int affectedRows = pstmt.executeUpdate();
+
+            if (affectedRows > 0) {
+                System.out.println("회원 정보 삭제 완료");
+            } else {
+                System.out.println("삭제된 데이터가 없습니다.");
+            }
+        } catch (SQLException e) {
+            System.out.println("삭제 실패: " + e.getMessage());
+        }
+
     }
 
     private void printMenu() {
