@@ -45,6 +45,9 @@ dependencies {
     // 1. JDBC(Java DataBase Connectivity)
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
 
+    // 2. Mybatis
+    implementation("org.mybatis:mybatis:3.5.19")
+
     // JPA
 //    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 //    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")

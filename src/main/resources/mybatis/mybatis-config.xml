@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-config.dtd">
+<!--
+    순수 MyBatis 설정 파일 (Spring 없이 사용)
+
+    MybatisExample.java에서 사용
+    - SqlSessionFactoryBuilder로 이 파일을 읽어 SqlSessionFactory 생성
+    - 환경설정, 타입 별칭, 매퍼 위치 등을 설정
+-->
+<configuration>
+    <!-- 타입 별칭: 패키지명 생략 가능 -->
+    <typeAliases>
+        <package name="com.yejin.stackwiseapi.mybatis.model"/>
+    </typeAliases>
+
+    <!-- 환경 설정 (DB 연결 정보) -->
+    <environments default="development">
+        <environment id="development">
+            <!-- 트랜잭션 관리: JDBC (수동 commit/rollback) -->
+            <transactionManager type="JDBC"/>
+            <!-- 커넥션 풀: POOLED (MyBatis 내장 풀 사용) -->
+            <dataSource type="POOLED">
+                <property name="driver" value="com.mysql.cj.jdbc.Driver"/>
+                <property name="url" value="jdbc:mysql://localhost:3306/stackwise-db?serverTimezone=Asia/Seoul"/>
+                <property name="username" value="root"/>
+                <property name="password" value="verysecret"/>
+            </dataSource>
+        </environment>
+    </environments>
+
+    <!-- Mapper XML 위치 -->
+    <mappers>
+        <mapper resource="mybatis/mapper/MemberXmlMapper.xml"/>
+    </mappers>
+
+</configuration>
