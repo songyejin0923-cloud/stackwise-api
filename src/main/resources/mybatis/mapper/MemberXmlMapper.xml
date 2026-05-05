@@ -1,47 +1,199 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
+<!--
+    MyBatis XML Mapper (Spring + MyBatis)
+
+    namespace: 매퍼 인터페이스의 전체 경로와 일치해야 함
+
+    동적 SQL 태그:
+    - <if>: 조건부 SQL 포함
+    - <choose>/<when>/<otherwise>: switch문처럼 동작
+    - <where>: WHERE 절 자동 처리 (불필요한 AND/OR 제거)
+    - <set>: UPDATE SET 절 자동 처리 (불필요한 콤마 제거)
+    - <foreach>: 컬렉션 순회 (IN 절, 배치 INSERT 등)
+    - <trim>: 접두사/접미사 커스텀 처리
+    - <sql>/<include>: 재사용 가능한 SQL 조각
+-->
 <mapper namespace="com.yejin.stackwiseapi.mybatis.mapper.MemberXmlMapper">
+    <!-- ==================== 재사용 SQL 조각 (<sql> 태그) ==================== -->
     <sql id="memberColumns">
         id, name, email, age, created_at
     </sql>
 
+    <!-- ==================== ResultMap (컬럼-필드 매핑) ==================== -->
     <resultMap id="memberResultMap" type="com.yejin.stackwiseapi.mybatis.model.Member">
-        <id property="id" column = "id"/>
-        <result property="name" column = "name"/>
-        <result property="email" column = "email"/>
-        <result property="age" column = "age"/>
-        <result property="createdAt" column = "created_at"/>
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="email" column="email"/>
+        <result property="age" column="age"/>
+        <result property="createdAt" column="created_at"/>
     </resultMap>
 
+    <!-- ==================== 기본 CRUD ==================== -->
+
+    <!-- 전체 조회 -->
     <select id="findAll" resultMap="memberResultMap">
-        SELECT
-        <include refid="memberColumns"/>
+        SELECT <include refid="memberColumns"/>
         FROM members
         ORDER BY id
     </select>
 
-    <select id="findById" resultMap="memberResultMap" parameterType="long">
+    <!-- ID로 조회 -->
+    <select id="findById" parameterType="long" resultMap="memberResultMap">
         SELECT <include refid="memberColumns"/>
         FROM members
         WHERE id = #{id}
     </select>
 
+    <!-- 등록 (Auto Increment ID 반환) -->
     <insert id="insert" parameterType="com.yejin.stackwiseapi.mybatis.model.Member"
             useGeneratedKeys="true" keyProperty="id">
         INSERT INTO members (name, email, age)
         VALUES (#{name}, #{email}, #{age})
     </insert>
 
+    <!-- 수정 -->
     <update id="update" parameterType="com.yejin.stackwiseapi.mybatis.model.Member">
         UPDATE members
         SET name = #{name}, age = #{age}
         WHERE id = #{id}
     </update>
 
+    <!-- 삭제 -->
     <delete id="delete" parameterType="long">
         DELETE FROM members WHERE id = #{id}
     </delete>
+
+    <!-- ==================== 동적 쿼리 예제 ==================== -->
+
+    <!--
+        1. <if> + <where> 태그: 조건부 검색
+
+        <where> 태그 기능:
+        - 내부에 조건이 하나라도 있으면 WHERE 추가
+        - 첫 번째 AND/OR 자동 제거
+
+        예시:
+        - 조건 없음: SELECT ... FROM members (WHERE 없음)
+        - name만 있음: SELECT ... FROM members WHERE name LIKE '%이름%'
+        - 모두 있음: SELECT ... FROM members WHERE name LIKE '%이름%' AND age >= 20
+    -->
+    <select id="searchWithCondition"
+            parameterType="com.yejin.stackwiseapi.mybatis.dto.MemberSearchCondition"
+            resultMap="memberResultMap">
+        SELECT <include refid="memberColumns"/>
+        FROM members
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                AND email LIKE CONCAT('%', #{email}, '%')
+            </if>
+            <if test="minAge != null">
+                AND age &gt;= #{minAge}
+            </if>
+            <if test="maxAge != null">
+                AND age &lt;= #{maxAge}
+            </if>
+        </where>
+        ORDER BY id
+    </select>
+
+    <!--
+        2. <choose>/<when>/<otherwise> 태그: switch문처럼 동작
+
+        Java의 switch문과 유사:
+        - 첫 번째로 일치하는 <when> 실행
+        - 모두 불일치하면 <otherwise> 실행
+    -->
+    <select id="searchWithOrder"
+            parameterType="com.yejin.stackwiseapi.mybatis.dto.MemberSearchCondition"
+            resultMap="memberResultMap">
+        SELECT <include refid="memberColumns"/>
+        FROM members
+        ORDER BY
+        <choose>
+            <when test="orderBy == 'name'">
+                name ASC
+            </when>
+            <when test="orderBy == 'age'">
+                age ASC
+            </when>
+            <when test="orderBy == 'created_at'">
+                created_at DESC
+            </when>
+            <otherwise>
+                id ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!--
+        3. <set> 태그: 선택적 UPDATE
+
+        <set> 태그 기능:
+        - SET 키워드 자동 추가
+        - 마지막 콤마(,) 자동 제거
+
+        예시:
+        - name만 있음: UPDATE members SET name = '홍길동' WHERE id = 1
+        - 모두 있음: UPDATE members SET name = '홍길동', age = 30 WHERE id = 1
+    -->
+    <update id="updateSelective" parameterType="com.yejin.stackwiseapi.mybatis.model.Member">
+        UPDATE members
+        <set>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="email != null">
+                email = #{email},
+            </if>
+            <if test="age != null">
+                age = #{age},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!--
+        4. <foreach> 태그: IN 절
+
+        속성:
+        - collection: 파라미터 이름 (@Param으로 지정)
+        - item: 각 요소를 참조할 변수명
+        - open: 시작 문자
+        - separator: 구분자
+        - close: 종료 문자
+
+        예시: WHERE id IN (1, 2, 3)
+    -->
+    <select id="findByIds" resultMap="memberResultMap">
+        SELECT <include refid="memberColumns"/>
+        FROM members
+        WHERE id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY id
+    </select>
+
+    <!--
+        5. <foreach> 태그: 배치 INSERT
+
+        여러 행을 한 번에 INSERT
+        예시: INSERT INTO members (name, email, age) VALUES
+              ('홍길동', 'hong@ex.com', 25),
+              ('김영희', 'kim@ex.com', 30)
+    -->
+    <insert id="batchInsert" parameterType="list">
+        INSERT INTO members (name, email, age)
+        VALUES
+        <foreach item="member" collection="members" separator=",">
+            (#{member.name}, #{member.email}, #{member.age})
+        </foreach>
+    </insert>
 
 </mapper>
