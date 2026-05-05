@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    직원/부서 Mapper (JOIN 예제용)
+
+    JOIN 종류:
+    - INNER JOIN: 양쪽 테이블에 모두 매칭되는 행만
+    - LEFT JOIN: 왼쪽 테이블 전체 + 오른쪽 매칭
+    - RIGHT JOIN: 오른쪽 테이블 전체 + 왼쪽 매칭
+    - SELF JOIN: 같은 테이블을 자기 자신과 조인
+-->
+<mapper namespace="com.yejin.stackwiseapi.mybatis.mapper.EmployeeMapper">
+
+    <!-- 결과 매핑 -->
+    <resultMap id="employeeResultMap" type="Employee">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="departmentId" column="department_id"/>
+        <result property="managerId" column="manager_id"/>
+        <result property="salary" column="salary"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="departmentName" column="department_name"/>
+        <result property="managerName" column="manager_name"/>
+    </resultMap>
+
+    <resultMap id="departmentResultMap" type="Department">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+    </resultMap>
+
+    <resultMap id="departmentWithCountResultMap" type="Department">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+    </resultMap>
+
+    <!-- 기본 조회 -->
+    <select id="findAllEmployees" resultMap="employeeResultMap">
+        SELECT id, name, department_id, manager_id, salary, created_at
+        FROM employees
+        ORDER BY id
+    </select>
+
+    <select id="findAllDepartments" resultMap="departmentResultMap">
+        SELECT id, name
+        FROM departments
+        ORDER BY id
+    </select>
+
+    <!-- INNER JOIN: 부서가 있는 직원만 -->
+    <select id="findEmployeesWithDepartment" resultMap="employeeResultMap">
+        SELECT
+        e.id,
+        e.name,
+        e.department_id,
+        e.salary,
+        d.name AS department_name
+        FROM employees e
+        INNER JOIN departments d ON e.department_id = d.id
+        ORDER BY e.id
+    </select>
+
+    <!-- LEFT JOIN: 모든 직원 + 부서 (부서 없어도 포함) -->
+    <select id="findAllEmployeesWithDepartment" resultMap="employeeResultMap">
+        SELECT
+        e.id,
+        e.name,
+        e.department_id,
+        e.salary,
+        COALESCE(d.name, '미배정') AS department_name
+        FROM employees e
+        LEFT JOIN departments d ON e.department_id = d.id
+        ORDER BY e.id
+    </select>
+
+    <!-- RIGHT JOIN: 모든 부서 + 직원 수 -->
+    <select id="findAllDepartmentsWithEmployeeCount" resultType="map">
+        SELECT
+        d.id,
+        d.name AS department_name,
+        COUNT(e.id) AS employee_count
+        FROM employees e
+        RIGHT JOIN departments d ON e.department_id = d.id
+        GROUP BY d.id, d.name
+        ORDER BY d.id
+    </select>
+
+    <!-- SELF JOIN: 직원 + 매니저 이름 -->
+    <select id="findEmployeesWithManager" resultMap="employeeResultMap">
+        SELECT
+        e.id,
+        e.name,
+        e.manager_id,
+        e.salary,
+        COALESCE(m.name, '없음') AS manager_name
+        FROM employees e
+        LEFT JOIN employees m ON e.manager_id = m.id
+        ORDER BY e.id
+    </select>
+
+    <!-- 복합 JOIN: 직원 + 부서 + 매니저 -->
+    <select id="findEmployeesFullInfo" resultMap="employeeResultMap">
+        SELECT
+        e.id,
+        e.name,
+        e.department_id,
+        e.manager_id,
+        e.salary,
+        COALESCE(d.name, '미배정') AS department_name,
+        COALESCE(m.name, '없음') AS manager_name
+        FROM employees e
+        LEFT JOIN departments d ON e.department_id = d.id
+        LEFT JOIN employees m ON e.manager_id = m.id
+        ORDER BY e.id
+    </select>
+
+</mapper>
