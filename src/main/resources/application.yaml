@@ -2,6 +2,13 @@ spring:
   application:
     name: stackwise-api
 
+mybatis:
+  mapper-locations: classpath:mybatis/mapper/*.xml
+  type-aliases-package: com.yejin.stackwiseapi.mybatis.model
+  configuration:
+    map-underscore-to-camel-case: true
+    call-setters-on-nulls: true
+
 springdoc:
   #Swagger UI 설정
   swagger-ui:

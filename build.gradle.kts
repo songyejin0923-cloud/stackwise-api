@@ -38,6 +38,7 @@ dependencies {
 
     //JUnit(테스트도구)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.mybatis.spring.boot:mybatis-spring-boot-starter-test:4.0.1")
 
     // DB
     runtimeOnly("com.mysql:mysql-connector-j")
@@ -47,6 +48,8 @@ dependencies {
 
     // 2. Mybatis
     implementation("org.mybatis:mybatis:3.5.19")
+    implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:4.0.1")
+
 
     // JPA
 //    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
