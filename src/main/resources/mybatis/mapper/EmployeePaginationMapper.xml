@@ -33,4 +33,39 @@
         LIMIT #{limit}
     </select>
 
+    <!-- Hybrid Pagination: 첫 페이지 -->
+    <select id="findAllWithHybridFirst" resultType="com.yejin.stackwiseapi.mybatis.model.Employee">
+        SELECT id, name, department_id AS departmentId, manager_id AS managerId, salary
+        FROM employees
+        ORDER BY id
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- Hybrid Pagination: 이후 페이지 (Cursor + Offset) -->
+    <select id="findAllWithHybrid" resultType="com.yejin.stackwiseapi.mybatis.model.Employee">
+        SELECT id, name, department_id AS departmentId, manager_id AS managerId, salary
+        FROM employees
+        WHERE id >= #{cursor}
+        ORDER BY id
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- Seek Method: 첫 페이지 (salary DESC, id ASC) -->
+    <select id="findAllWithSeekFirst" resultType="com.yejin.stackwiseapi.mybatis.model.Employee">
+        SELECT id, name, department_id AS departmentId, manager_id AS managerId, salary
+        FROM employees
+        ORDER BY salary DESC, id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- Seek Method: 이후 페이지 (복합 정렬 조건) -->
+    <select id="findAllWithSeek" resultType="com.yejin.stackwiseapi.mybatis.model.Employee">
+        SELECT id, name, department_id AS departmentId, manager_id AS managerId, salary
+        FROM employees
+        WHERE (salary &lt; #{lastSalary})
+        OR (salary = #{lastSalary} AND id > #{lastId})
+        ORDER BY salary DESC, id ASC
+        LIMIT #{limit}
+    </select>
+
 </mapper>

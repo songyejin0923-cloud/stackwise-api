@@ -19,4 +19,18 @@ public interface EmployeePaginationMapper {
 
     List<Employee> findAllWithCursor(@Param("cursor") Long cursor, @Param("limit") int limit);
 
+    // ===== Hybrid Pagination =====
+    List<Employee> findAllWithHybridFirst(@Param("offset") int offset, @Param("limit") int limit);
+
+    List<Employee> findAllWithHybrid(@Param("cursor") Long cursor,
+                                     @Param("offset") int offset,
+                                     @Param("limit") int limit);
+
+    // ===== Seek Method (복합 정렬: salary DESC, id ASC) =====
+    List<Employee> findAllWithSeekFirst(@Param("limit") int limit);
+
+    List<Employee> findAllWithSeek(@Param("lastSalary") Integer lastSalary,
+                                   @Param("lastId") Long lastId,
+                                   @Param("limit") int limit);
+
 }
