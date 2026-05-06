@@ -17,4 +17,20 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
+    <select id="findAllWithCursorFirst" resultType="com.yejin.stackwiseapi.mybatis.model.Employee">
+        SELECT id, name, department_id AS departmentId, manager_id AS managerId, salary
+        FROM employees
+        ORDER BY id
+        LIMIT #{limit}
+    </select>
+
+    <!-- Cursor Pagination: 이후 페이지 -->
+    <select id="findAllWithCursor" resultType="com.yejin.stackwiseapi.mybatis.model.Employee">
+        SELECT id, name, department_id AS departmentId, manager_id AS managerId, salary
+        FROM employees
+        WHERE id > #{cursor}
+        ORDER BY id
+        LIMIT #{limit}
+    </select>
+
 </mapper>

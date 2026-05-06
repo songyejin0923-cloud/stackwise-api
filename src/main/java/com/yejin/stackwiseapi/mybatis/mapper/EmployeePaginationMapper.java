@@ -14,4 +14,9 @@ public interface EmployeePaginationMapper {
     long countAll();
 
     List<Employee> findAllWithOffset(@Param("limit") int limit, @Param("offset") int offset);
+
+    List<Employee> findAllWithCursorFirst(@Param("limit") int limit);
+
+    List<Employee> findAllWithCursor(@Param("cursor") Long cursor, @Param("limit") int limit);
+
 }
