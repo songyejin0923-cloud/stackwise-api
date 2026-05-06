@@ -37,3 +37,9 @@ logging:
       yejin:
         stackwiseapi:
           controller: debug
+    org:
+      hibernate:
+        SQL: debug
+        orm:
+          jdbc:
+            bind: trace

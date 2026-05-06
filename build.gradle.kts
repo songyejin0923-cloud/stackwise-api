@@ -42,6 +42,8 @@ dependencies {
 
     // DB
     runtimeOnly("com.mysql:mysql-connector-j")
+    runtimeOnly("org.postgresql:postgresql")
+    runtimeOnly("com.microsoft.sqlserver:mssql-jdbc")
 
     // 1. JDBC(Java DataBase Connectivity)
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
@@ -51,7 +53,9 @@ dependencies {
     implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:4.0.1")
 
 
-    // JPA
+    // 3. JPA
+    // 3-1. 순수 JPA(EntityManager 사용)
+    implementation("org.hibernate.orm:hibernate-core:6.6.4.Final")
 //    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 //    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
 

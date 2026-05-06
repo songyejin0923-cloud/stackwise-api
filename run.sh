@@ -1,0 +1,1 @@
+docker compose -f compose-multi.yaml up

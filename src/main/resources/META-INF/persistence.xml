@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.0"
+             xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+                                 https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+
+    <!--
+    ============================================================
+    JPA의 핵심 장점: DB 독립성
+    ============================================================
+`
+    동일한 Entity 클래스(Member.java)를 사용하면서
+    persistence-unit만 바꾸면 다른 DB로 전환 가능!
+
+    JDBC/MyBatis에서는 DB마다 SQL을 다르게 작성해야 하지만,
+    JPA는 hibernate.dialect만 변경하면 알아서 SQL을 생성합니다.
+    ============================================================
+    -->
+
+    <!-- MySQL Persistence Unit -->
+    <persistence-unit name="mysql-pu" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- 관리할 Entity 클래스들 -->
+        <class>com.yejin.stackwiseapi.jpa.entity.Member</class>
+
+        <properties>
+            <!-- MySQL 연결 정보 -->
+            <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/stackwise-db"/>
+            <property name="jakarta.persistence.jdbc.user" value="yejin"/>
+            <property name="jakarta.persistence.jdbc.password" value="secret"/>
+
+            <!-- Hibernate 설정 -->
+            <!-- ★ MySQL Dialect: MySQL에 맞는 SQL 생성 -->
+            <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>
+
+            <!-- DDL 자동 생성 (개발 환경용) -->
+            <!-- create: 기존 테이블 삭제 후 생성 -->
+            <!-- update: 변경사항만 반영 -->
+            <!-- validate: 엔티티와 테이블 매핑 검증만 -->
+            <!-- none: 자동 생성 안함 -->
+            <property name="hibernate.hbm2ddl.auto" value="create"/>
+
+            <!-- SQL 로그 출력 -->
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+
+            <!-- 실행되는 SQL에 주석 추가 -->
+            <property name="hibernate.use_sql_comments" value="true"/>
+        </properties>
+    </persistence-unit>
+
+    <!-- PostgreSQL Persistence Unit -->
+    <persistence-unit name="postgres-pu" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- 동일한 Entity 클래스 사용! -->
+        <class>com.yejin.stackwiseapi.jpa.entity.Member</class>
+
+        <properties>
+            <!-- PostgreSQL 연결 정보 -->
+            <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/stackwise-db"/>
+            <property name="jakarta.persistence.jdbc.user" value="yejin"/>
+            <property name="jakarta.persistence.jdbc.password" value="secret"/>
+
+            <!-- Hibernate 설정 -->
+            <!-- ★ PostgreSQL Dialect: PostgreSQL에 맞는 SQL 생성 -->
+            <property name="hibernate.dialect" value="org.hibernate.dialect.PostgreSQLDialect"/>
+
+            <!-- DDL 자동 생성 -->
+            <property name="hibernate.hbm2ddl.auto" value="create"/>
+
+            <!-- SQL 로그 출력 -->
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+            <property name="hibernate.use_sql_comments" value="true"/>
+        </properties>
+    </persistence-unit>
+
+    <!-- SQL Server (MSSQL) Persistence Unit -->
+    <persistence-unit name="mssql-pu" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- 동일한 Entity 클래스 사용! -->
+        <class>com.yejin.stackwiseapi.jpa.entity.Member</class>
+
+        <properties>
+            <!-- SQL Server 연결 정보 -->
+            <property name="jakarta.persistence.jdbc.driver" value="com.microsoft.sqlserver.jdbc.SQLServerDriver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:sqlserver://localhost:1433;databaseName=master;encrypt=false;trustServerCertificate=true"/>
+            <property name="jakarta.persistence.jdbc.user" value="sa"/>
+            <property name="jakarta.persistence.jdbc.password" value="Verysecret1!"/>
+
+            <!-- Hibernate 설정 -->
+            <!-- ★ SQL Server Dialect: SQL Server에 맞는 SQL 생성 -->
+            <property name="hibernate.dialect" value="org.hibernate.dialect.SQLServerDialect"/>
+
+            <!-- DDL 자동 생성 -->
+            <property name="hibernate.hbm2ddl.auto" value="create"/>
+
+            <!-- SQL 로그 출력 -->
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+            <property name="hibernate.use_sql_comments" value="true"/>
+        </properties>
+    </persistence-unit>
+
+</persistence>
