@@ -1,6 +1,19 @@
 spring:
   application:
     name: stackwise-api
+  datasource:
+    url: jdbc:mysql://localhost:3306/stackwise-db?serverTimezone=Asia/Seoul
+    username: yejin
+    password: secret
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create # 나중에 update나 validate나 none으로 사용
+    properties:
+      hibernate:
+        format_sql: true
+#        use_sql_comments: true
+#    show-sql: true
 
 mybatis:
   mapper-locations: classpath:mybatis/mapper/*.xml

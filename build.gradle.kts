@@ -55,9 +55,11 @@ dependencies {
 
     // 3. JPA
     // 3-1. 순수 JPA(EntityManager 사용)
-    implementation("org.hibernate.orm:hibernate-core:6.6.4.Final")
-//    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-//    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+//    implementation("org.hibernate.orm:hibernate-core:6.6.4.Final")
+
+    // 3-2. Spring Data JPA
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
 
     // Docker
     runtimeOnly("org.springframework.boot:spring-boot-docker-compose")
