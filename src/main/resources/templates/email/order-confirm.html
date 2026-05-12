@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>주문 완료</title>
+    <style>
+        body {
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #27ae60;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            background: #fff;
+            padding: 30px;
+            border: 1px solid #e0e0e0;
+            border-top: none;
+        }
+        .order-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+        .total-row {
+            font-weight: bold;
+            font-size: 1.1em;
+            background: #e8f5e9;
+        }
+        .address-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            background: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            border-radius: 0 0 10px 10px;
+            border: 1px solid #e0e0e0;
+            border-top: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>주문이 완료되었습니다</h1>
+    </div>
+
+    <div class="content">
+        <p>안녕하세요, <strong th:text="${customerName}">홍길동</strong>님!</p>
+
+        <p>주문해 주셔서 감사합니다. 주문 내역을 확인해 주세요.</p>
+
+        <div class="order-info">
+            <p><strong>주문번호:</strong> <span th:text="${orderNumber}">ORD-123456</span></p>
+            <p><strong>주문일시:</strong> <span th:text="${orderDate}">2024년 01월 01일 12:00</span></p>
+        </div>
+
+        <h3>주문 상품</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>상품명</th>
+                    <th style="text-align: center;">수량</th>
+                    <th style="text-align: right;">금액</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Thymeleaf 반복문: th:each -->
+                <tr th:each="item : ${items}">
+                    <td th:text="${item.productName}">상품명</td>
+                    <td style="text-align: center;" th:text="${item.quantity}">1</td>
+                    <td style="text-align: right;" th:text="${#numbers.formatInteger(item.price, 0, 'COMMA')} + '원'">100,000원</td>
+                </tr>
+                <tr class="total-row">
+                    <td colspan="2">총 결제금액</td>
+                    <td style="text-align: right;" th:text="${totalAmount} + '원'">3,329,000원</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="address-box">
+            <p><strong>배송지 정보</strong></p>
+            <p th:text="${shippingAddress}">서울시 강남구 테헤란로 123</p>
+        </div>
+
+        <p>배송이 시작되면 다시 안내드리겠습니다.</p>
+
+        <p>감사합니다.<br>고객센터 드림</p>
+    </div>
+
+    <div class="footer">
+        <p>문의: 1588-0000 | help@example.com</p>
+        <p>&copy; 2024 Example Shop. All rights reserved.</p>
+    </div>
+</body>
+</html>

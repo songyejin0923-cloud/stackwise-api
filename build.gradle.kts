@@ -45,6 +45,9 @@ dependencies {
     runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.13.0")
 
+    // Thymeleaf (이메일 탬플릿 사용)
+    implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
+
     //JUnit(테스트도구)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.mybatis.spring.boot:mybatis-spring-boot-starter-test:4.0.1")
