@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warehouse WebSocket Scenario</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --border: #d7deea;
+      --text: #172033;
+      --muted: #667085;
+      --accent: #2563eb;
+      --danger: #b42318;
+      --ok: #067647;
+      --belt: #334155;
+      --x: #f97316;
+      --y: #14b8a6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 28px auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border-radius: 999px;
+      padding: 4px 11px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .status.connected {
+      background: #ecfdf3;
+      color: var(--ok);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 16px;
+    }
+
+    .belts {
+      display: grid;
+      gap: 14px;
+    }
+
+    .belt {
+      position: relative;
+      height: 92px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #475569 0 12px, var(--belt) 12px 24px);
+      background-size: 24px 100%;
+      overflow: hidden;
+      border: 2px solid #1e293b;
+    }
+
+    .belt.short {
+      width: 68%;
+    }
+
+    .belt-title {
+      position: absolute;
+      left: 10px;
+      top: 8px;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 2;
+    }
+
+    .moving-box {
+      position: absolute;
+      top: 36px;
+      left: 12px;
+      width: 54px;
+      height: 38px;
+      border-radius: 6px;
+      color: #fff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      border: 2px solid rgba(255,255,255,0.7);
+      transition: transform linear;
+    }
+
+    .moving-box.x {
+      background: var(--x);
+    }
+
+    .moving-box.y {
+      background: var(--y);
+    }
+
+    .container-wrap {
+      display: grid;
+      gap: 10px;
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 12 / 8;
+      border: 3px solid #1f2937;
+      border-radius: 8px;
+      background:
+        linear-gradient(to right, rgba(37, 99, 235, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.16) 1px, transparent 1px),
+        #f8fafc;
+      background-size: calc(100% / 12) calc(100% / 8);
+      overflow: hidden;
+    }
+
+    .placed-box {
+      position: absolute;
+      border-radius: 6px;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      border: 2px solid rgba(0,0,0,0.18);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
+      transition: left 220ms ease, top 220ms ease;
+    }
+
+    .placed-box.x {
+      background: var(--x);
+    }
+
+    .placed-box.y {
+      background: var(--y);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .log {
+      height: 260px;
+      overflow: auto;
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      background: #0f172a;
+      color: #dbeafe;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .notice {
+      border-color: #fed7aa;
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    @media (max-width: 860px) {
+      .top,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .belt.short {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <h1>Warehouse WebSocket Scenario</h1>
+      <p>Y arrives first on the short conveyor, occupies (0,0,0), then X is dynamically relocated to avoid collision.</p>
+    </div>
+    <span id="status" class="status">DISCONNECTED</span>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="actions">
+      <button id="connectButton" class="primary" type="button">Connect</button>
+      <button id="startButton" class="primary" type="button" disabled>Start scenario</button>
+      <button id="resetButton" type="button" disabled>Reset</button>
+      <button id="disconnectButton" type="button" disabled>Disconnect</button>
+      <button id="clearButton" type="button">Clear log</button>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section>
+      <h2>Conveyor Belts</h2>
+      <div class="belts">
+        <div class="belt long" id="longBelt">
+          <div class="belt-title">LONG conveyor - X box</div>
+          <div class="moving-box x" id="movingX">X</div>
+        </div>
+        <div class="belt short" id="shortBelt">
+          <div class="belt-title">SHORT conveyor - Y box</div>
+          <div class="moving-box y" id="movingY">Y</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container-wrap">
+      <h2>Container A - Top View (x,z)</h2>
+      <div class="legend">
+        <span>Container size: width 12, depth 8</span>
+        <span>X size: 4 x 3 x 3</span>
+        <span>Y size: 3 x 2 x 3</span>
+      </div>
+      <div class="container" id="container"></div>
+    </section>
+  </div>
+
+  <section class="notice">
+    <h2>Scenario Point</h2>
+    <p>Both boxes initially want position (0,0,0). Because Y arrives earlier, X must be repositioned by the server. Every connected browser receives the same placement event through WebSocket.</p>
+  </section>
+
+  <section>
+    <h2>Event Log</h2>
+    <pre id="log" class="log"></pre>
+  </section>
+</main>
+
+<script>
+  const statusEl = document.getElementById("status");
+  const connectButton = document.getElementById("connectButton");
+  const startButton = document.getElementById("startButton");
+  const resetButton = document.getElementById("resetButton");
+  const disconnectButton = document.getElementById("disconnectButton");
+  const clearButton = document.getElementById("clearButton");
+  const logEl = document.getElementById("log");
+  const containerEl = document.getElementById("container");
+  const movingX = document.getElementById("movingX");
+  const movingY = document.getElementById("movingY");
+
+  let socket = null;
+  let connected = false;
+
+  function wsUrl() {
+    return `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`;
+  }
+
+  function stompFrame(command, headers = {}, body = "") {
+    const headerLines = Object.entries(headers).map(([key, value]) => `${key}:${value}`).join("\n");
+    return `${command}\n${headerLines}\n\n${body}\u0000`;
+  }
+
+  function parseFrames(data) {
+    return data.split("\u0000").filter(frame => frame.trim().length > 0).map(parseFrame);
+  }
+
+  function parseFrame(raw) {
+    const [head, ...bodyParts] = raw.split("\n\n");
+    const lines = head.split("\n").filter(Boolean);
+    const command = lines.shift() || "";
+    const headers = {};
+    for (const line of lines) {
+      const index = line.indexOf(":");
+      if (index > -1) {
+        headers[line.slice(0, index)] = line.slice(index + 1);
+      }
+    }
+    return { command, headers, body: bodyParts.join("\n\n") };
+  }
+
+  function setConnected(value) {
+    connected = value;
+    statusEl.textContent = value ? "CONNECTED" : "DISCONNECTED";
+    statusEl.className = value ? "status connected" : "status";
+    connectButton.disabled = value;
+    startButton.disabled = !value;
+    resetButton.disabled = !value;
+    disconnectButton.disabled = !value;
+  }
+
+  function log(message, payload) {
+    const time = new Date().toLocaleTimeString();
+    logEl.textContent += `[${time}] ${message}`;
+    if (payload !== undefined) {
+      logEl.textContent += `\n${typeof payload === "string" ? payload : JSON.stringify(payload, null, 2)}`;
+    }
+    logEl.textContent += "\n\n";
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function connect() {
+    socket = new WebSocket(wsUrl());
+
+    socket.addEventListener("open", () => {
+      socket.send(stompFrame("CONNECT", {
+        "accept-version": "1.2",
+        "heart-beat": "10000,10000"
+      }));
+      log("CONNECT sent");
+    });
+
+    socket.addEventListener("message", event => {
+      for (const frame of parseFrames(event.data)) {
+        if (frame.command === "CONNECTED") {
+          setConnected(true);
+          socket.send(stompFrame("SUBSCRIBE", {
+            id: "warehouse-subscription",
+            destination: "/topic/warehouse",
+            ack: "auto"
+          }));
+          log("Subscribed to /topic/warehouse");
+          continue;
+        }
+
+        if (frame.command === "MESSAGE" && frame.body) {
+          const warehouseEvent = JSON.parse(frame.body);
+          handleWarehouseEvent(warehouseEvent);
+        }
+
+        if (frame.command === "ERROR") {
+          log("STOMP ERROR", frame.body || frame.headers);
+        }
+      }
+    });
+
+    socket.addEventListener("close", () => {
+      setConnected(false);
+      log("WebSocket closed");
+    });
+  }
+
+  function send(destination) {
+    if (!socket || !connected) {
+      return;
+    }
+    socket.send(stompFrame("SEND", { destination }));
+  }
+
+  function handleWarehouseEvent(event) {
+    log(`${event.type}: ${event.message}`, event.placedBox || event.box || event.container);
+
+    if (event.type === "SCENARIO_STARTED" || event.type === "RESET") {
+      containerEl.innerHTML = "";
+      resetMovingBoxes();
+    }
+
+    if (event.type === "BOX_DISPATCHED") {
+      animateConveyor(event.box.id, event.box.travelMillis);
+    }
+
+    if (event.container) {
+      renderContainer(event.container);
+    }
+  }
+
+  function resetMovingBoxes() {
+    for (const box of [movingX, movingY]) {
+      box.style.display = "none";
+      box.style.transitionDuration = "0ms";
+      box.style.transform = "translateX(0)";
+    }
+  }
+
+  function animateConveyor(boxId, travelMillis) {
+    const box = boxId === "X" ? movingX : movingY;
+    const belt = boxId === "X" ? document.getElementById("longBelt") : document.getElementById("shortBelt");
+    const distance = belt.clientWidth - box.clientWidth - 24;
+
+    box.style.display = "flex";
+    box.style.transitionDuration = "0ms";
+    box.style.transform = "translateX(0)";
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        box.style.transitionDuration = `${travelMillis}ms`;
+        box.style.transform = `translateX(${distance}px)`;
+      });
+    });
+  }
+
+  function renderContainer(snapshot) {
+    containerEl.innerHTML = "";
+    for (const placedBox of snapshot.placedBoxes) {
+      const box = document.createElement("div");
+      box.className = `placed-box ${placedBox.id.toLowerCase()}`;
+      box.textContent = `${placedBox.id} (${placedBox.finalPosition.x},${placedBox.finalPosition.y},${placedBox.finalPosition.z})`;
+      box.style.left = `${placedBox.finalPosition.x / snapshot.width * 100}%`;
+      box.style.top = `${placedBox.finalPosition.z / snapshot.depth * 100}%`;
+      box.style.width = `${placedBox.size.width / snapshot.width * 100}%`;
+      box.style.height = `${placedBox.size.depth / snapshot.depth * 100}%`;
+      containerEl.appendChild(box);
+    }
+  }
+
+  connectButton.addEventListener("click", connect);
+  startButton.addEventListener("click", () => send("/app/warehouse.start"));
+  resetButton.addEventListener("click", () => send("/app/warehouse.reset"));
+  disconnectButton.addEventListener("click", () => socket?.close());
+  clearButton.addEventListener("click", () => logEl.textContent = "");
+</script>
+</body>
+</html>
