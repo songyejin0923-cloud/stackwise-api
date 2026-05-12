@@ -37,6 +37,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
 
+    // Crypto (Spring Security starter 없이 암복호화/해시 유틸만 사용)
+    implementation("org.springframework.security:spring-security-crypto")
+
     //JUnit(테스트도구)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.mybatis.spring.boot:mybatis-spring-boot-starter-test:4.0.1")
