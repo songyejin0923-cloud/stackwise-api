@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WebSocket STOMP Chat Test</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --border: #d7dde8;
+            --bg: #f6f8fb;
+            --panel: #ffffff;
+            --text: #172033;
+            --muted: #667085;
+            --accent: #2563eb;
+            --danger: #b42318;
+            --ok: #067647;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        main {
+            width: min(1040px, calc(100vw - 32px));
+            margin: 32px auto;
+            display: grid;
+            gap: 16px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            line-height: 1.25;
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 16px;
+        }
+
+        p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        section {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        label {
+            display: grid;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        input {
+            width: 100%;
+            min-height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font: inherit;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        button {
+            min-height: 38px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            background: #fff;
+            color: var(--text);
+            font: inherit;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        button.primary {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: #fff;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            border-radius: 999px;
+            padding: 4px 10px;
+            background: #eef2ff;
+            color: #3730a3;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .status.connected {
+            background: #ecfdf3;
+            color: var(--ok);
+        }
+
+        .status.error {
+            background: #fef3f2;
+            color: var(--danger);
+        }
+
+        pre {
+            height: 360px;
+            overflow: auto;
+            margin: 0;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            background: #0f172a;
+            color: #dbeafe;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        @media (max-width: 760px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>WebSocket STOMP Chat Test</h1>
+        <p>Connect to <code>/ws</code>, subscribe to <code>/topic/chat</code>, send to <code>/app/chat.send</code>.</p>
+    </header>
+
+    <section>
+        <h2>Connection</h2>
+        <span id="status" class="status">DISCONNECTED</span>
+        <div class="grid" style="margin-top: 12px;">
+            <label>
+                WebSocket URL
+                <input id="url" value="">
+            </label>
+            <label>
+                Subscribe destination
+                <input id="subscribeDestination" value="/topic/chat">
+            </label>
+        </div>
+        <div class="actions">
+            <button id="connectButton" class="primary" type="button">Connect</button>
+            <button id="disconnectButton" type="button" disabled>Disconnect</button>
+            <button id="clearButton" type="button">Clear Log</button>
+        </div>
+    </section>
+
+    <section>
+        <h2>Send Message</h2>
+        <div class="grid">
+            <label>
+                Send destination
+                <input id="sendDestination" value="/app/chat.send">
+            </label>
+            <label>
+                Sender
+                <input id="sender" value="boki">
+            </label>
+        </div>
+        <label style="margin-top: 12px;">
+            Message
+            <input id="message" value="hello websocket">
+        </label>
+        <div class="actions">
+            <button id="sendButton" class="primary" type="button" disabled>Send</button>
+        </div>
+    </section>
+
+    <section>
+        <h2>Log</h2>
+        <pre id="log"></pre>
+    </section>
+</main>
+
+<script>
+    const statusEl = document.getElementById("status");
+    const urlInput = document.getElementById("url");
+    const subscribeDestinationInput = document.getElementById("subscribeDestination");
+    const sendDestinationInput = document.getElementById("sendDestination");
+    const senderInput = document.getElementById("sender");
+    const messageInput = document.getElementById("message");
+    const connectButton = document.getElementById("connectButton");
+    const disconnectButton = document.getElementById("disconnectButton");
+    const sendButton = document.getElementById("sendButton");
+    const clearButton = document.getElementById("clearButton");
+    const logEl = document.getElementById("log");
+
+    let socket = null;
+    let connected = false;
+    let subscriptionId = "sub-chat";
+
+    urlInput.value = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`;
+
+    function setStatus(text, className) {
+        statusEl.textContent = text;
+        statusEl.className = `status ${className || ""}`.trim();
+    }
+
+    function setConnected(value) {
+        connected = value;
+        connectButton.disabled = value;
+        disconnectButton.disabled = !value;
+        sendButton.disabled = !value;
+        setStatus(value ? "CONNECTED" : "DISCONNECTED", value ? "connected" : "");
+    }
+
+    function log(message, payload) {
+        const time = new Date().toLocaleTimeString();
+        const body = payload === undefined ? "" : `\n${typeof payload === "string" ? payload : JSON.stringify(payload, null, 2)}`;
+        logEl.textContent += `[${time}] ${message}${body}\n\n`;
+        logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function stompFrame(command, headers = {}, body = "") {
+        const headerLines = Object.entries(headers)
+            .map(([key, value]) => `${key}:${value}`)
+            .join("\n");
+        return `${command}\n${headerLines}\n\n${body}\u0000`;
+    }
+
+    function parseFrames(data) {
+        return data
+            .split("\u0000")
+            .filter(frame => frame.trim().length > 0)
+            .map(parseFrame);
+    }
+
+    function parseFrame(raw) {
+        const [head, ...bodyParts] = raw.split("\n\n");
+        const lines = head.split("\n").filter(Boolean);
+        const command = lines.shift() || "";
+        const headers = {};
+        for (const line of lines) {
+            const index = line.indexOf(":");
+            if (index > -1) {
+                headers[line.slice(0, index)] = line.slice(index + 1);
+            }
+        }
+        return {
+            command,
+            headers,
+            body: bodyParts.join("\n\n")
+        };
+    }
+
+    function connect() {
+        if (socket) {
+            socket.close();
+        }
+
+        setStatus("CONNECTING", "");
+        socket = new WebSocket(urlInput.value);
+
+        socket.addEventListener("open", () => {
+            log("WebSocket opened");
+            socket.send(stompFrame("CONNECT", {
+                "accept-version": "1.2",
+                "heart-beat": "10000,10000"
+            }));
+            log("STOMP CONNECT sent");
+        });
+
+        socket.addEventListener("message", event => {
+            for (const frame of parseFrames(event.data)) {
+                log(`STOMP ${frame.command} received`, frame.body || frame.headers);
+
+                if (frame.command === "CONNECTED") {
+                    setConnected(true);
+                    socket.send(stompFrame("SUBSCRIBE", {
+                        id: subscriptionId,
+                        destination: subscribeDestinationInput.value,
+                        ack: "auto"
+                    }));
+                    log(`SUBSCRIBE sent to ${subscribeDestinationInput.value}`);
+                }
+
+                if (frame.command === "ERROR") {
+                    setStatus("ERROR", "error");
+                }
+            }
+        });
+
+        socket.addEventListener("close", event => {
+            log(`WebSocket closed code=${event.code} reason=${event.reason || "(none)"}`);
+            setConnected(false);
+            socket = null;
+        });
+
+        socket.addEventListener("error", () => {
+            log("WebSocket error");
+            setStatus("ERROR", "error");
+        });
+    }
+
+    function disconnect() {
+        if (!socket) {
+            return;
+        }
+        if (connected) {
+            socket.send(stompFrame("DISCONNECT", { receipt: "disconnect-1" }));
+            log("STOMP DISCONNECT sent");
+        }
+        socket.close();
+    }
+
+    function sendMessage() {
+        if (!socket || !connected) {
+            return;
+        }
+
+        const body = JSON.stringify({
+            sender: senderInput.value,
+            message: messageInput.value
+        });
+
+        socket.send(stompFrame("SEND", {
+            destination: sendDestinationInput.value,
+            "content-type": "application/json"
+        }, body));
+        log(`SEND sent to ${sendDestinationInput.value}`, body);
+    }
+
+    connectButton.addEventListener("click", connect);
+    disconnectButton.addEventListener("click", disconnect);
+    sendButton.addEventListener("click", sendMessage);
+    clearButton.addEventListener("click", () => {
+        logEl.textContent = "";
+    });
+    messageInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    });
+</script>
+</body>
+</html>
