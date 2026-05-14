@@ -22,10 +22,10 @@ public class WarehouseScenarioService {
     private static final long DISPATCH_INTERVAL_MILLIS = 1_200L;
     private static final long CONVEYOR_TRAVEL_MILLIS = 2_200L;
     private static final double SUPPORT_THRESHOLD = 0.6;
-    private static final double HEIGHT_WEIGHT = 10.0;
-    private static final double DEPTH_WEIGHT = 1.0;
-    private static final double WIDTH_WEIGHT = 0.1;
-    private static final double ROUTE_WEIGHT = 4.0;
+    private static final double HEIGHT_WEIGHT = 10_000.0;
+    private static final double DEPTH_WEIGHT = -100.0;
+    private static final double WIDTH_WEIGHT = 1.0;
+    private static final double ROUTE_WEIGHT = 0.1;
 
     private final SimpMessagingTemplate messagingTemplate;
     private final Object lock = new Object();
