@@ -22,10 +22,11 @@ public class WarehouseScenarioService {
     private static final long DISPATCH_INTERVAL_MILLIS = 1_200L;
     private static final long CONVEYOR_TRAVEL_MILLIS = 2_200L;
     private static final double SUPPORT_THRESHOLD = 0.6;
-    private static final double HEIGHT_WEIGHT = 10_000.0;
-    private static final double DEPTH_WEIGHT = -100.0;
+    private static final double HEIGHT_WEIGHT = 250.0;
+    private static final double DEPTH_WEIGHT = 100.0;
     private static final double WIDTH_WEIGHT = 1.0;
     private static final double ROUTE_WEIGHT = 0.1;
+    private static final double CONTACT_WEIGHT = -12.0;
 
     private final SimpMessagingTemplate messagingTemplate;
     private final Object lock = new Object();
@@ -163,25 +164,47 @@ public class WarehouseScenarioService {
     }
 
     private List<Position3d> candidatePositions(Size3d size) {
-        Set<Position3d> candidates = new LinkedHashSet<>();
-        candidates.add(new Position3d(0, 0, 0));
+        Set<Integer> xCandidates = new LinkedHashSet<>();
+        Set<Integer> yCandidates = new LinkedHashSet<>();
+        Set<Integer> zCandidates = new LinkedHashSet<>();
+        xCandidates.add(0);
+        yCandidates.add(0);
+        zCandidates.add(0);
 
         for (PlacedBox placedBox : placedBoxes) {
-            int right = placedBox.finalPosition().x() + placedBox.size().width();
-            int top = placedBox.finalPosition().y() + placedBox.size().height();
-            int back = placedBox.finalPosition().z() + placedBox.size().depth();
             int x = placedBox.finalPosition().x();
             int y = placedBox.finalPosition().y();
             int z = placedBox.finalPosition().z();
+            int right = placedBox.finalPosition().x() + placedBox.size().width();
+            int top = placedBox.finalPosition().y() + placedBox.size().height();
+            int back = placedBox.finalPosition().z() + placedBox.size().depth();
 
+            if (x <= container.width() - size.width()) {
+                xCandidates.add(x);
+            }
             if (right <= container.width() - size.width()) {
-                candidates.add(new Position3d(right, y, z));
+                xCandidates.add(right);
+            }
+            if (y <= container.height() - size.height()) {
+                yCandidates.add(y);
             }
             if (top <= container.height() - size.height()) {
-                candidates.add(new Position3d(x, top, z));
+                yCandidates.add(top);
+            }
+            if (z <= container.depth() - size.depth()) {
+                zCandidates.add(z);
             }
             if (back <= container.depth() - size.depth()) {
-                candidates.add(new Position3d(x, y, back));
+                zCandidates.add(back);
+            }
+        }
+
+        Set<Position3d> candidates = new LinkedHashSet<>();
+        for (int y : yCandidates) {
+            for (int z : zCandidates) {
+                for (int x : xCandidates) {
+                    candidates.add(new Position3d(x, y, z));
+                }
             }
         }
 
@@ -247,18 +270,62 @@ public class WarehouseScenarioService {
         return HEIGHT_WEIGHT * position.y()
             + DEPTH_WEIGHT * position.z()
             + WIDTH_WEIGHT * position.x()
-            + ROUTE_WEIGHT * routePenalty(position, box);
+            + ROUTE_WEIGHT * routePenalty(position, box)
+            + CONTACT_WEIGHT * contactScore(position, box.size());
     }
 
     private double routePenalty(Position3d position, BoxPlan box) {
         Destination destination = Destination.from(box.destination());
         int availableDepth = Math.max(0, container.depth() - box.size().depth());
         double preferredZ = switch (destination) {
-            case GOCHEOK -> 0.0;
+            case GOCHEOK -> availableDepth;
             case GURO -> availableDepth / 2.0;
-            case GAEBONG -> availableDepth;
+            case GAEBONG -> 0.0;
         };
         return Math.abs(preferredZ - position.z());
+    }
+
+    private double contactScore(Position3d position, Size3d size) {
+        double score = 0.0;
+
+        if (position.x() == 0 || position.x() + size.width() == container.width()) {
+            score += size.depth();
+        }
+        if (position.z() == 0 || position.z() + size.depth() == container.depth()) {
+            score += size.width();
+        }
+
+        for (PlacedBox placedBox : placedBoxes) {
+            Position3d otherPosition = placedBox.finalPosition();
+            Size3d otherSize = placedBox.size();
+            boolean sameLayer = position.y() == otherPosition.y()
+                && size.height() == otherSize.height();
+
+            if (!sameLayer) {
+                continue;
+            }
+
+            int overlapX = Math.max(0,
+                Math.min(position.x() + size.width(), otherPosition.x() + otherSize.width())
+                    - Math.max(position.x(), otherPosition.x()));
+            int overlapZ = Math.max(0,
+                Math.min(position.z() + size.depth(), otherPosition.z() + otherSize.depth())
+                    - Math.max(position.z(), otherPosition.z()));
+
+            boolean touchesOnX = position.x() + size.width() == otherPosition.x()
+                || otherPosition.x() + otherSize.width() == position.x();
+            boolean touchesOnZ = position.z() + size.depth() == otherPosition.z()
+                || otherPosition.z() + otherSize.depth() == position.z();
+
+            if (touchesOnX) {
+                score += overlapZ;
+            }
+            if (touchesOnZ) {
+                score += overlapX;
+            }
+        }
+
+        return score;
     }
 
     private int layerOf(Position3d position) {
@@ -293,9 +360,7 @@ public class WarehouseScenarioService {
     public record WarehouseScenarioRequest(ContainerSpace container, List<BoxPlan> boxes) {
 
         WarehouseScenarioRequest normalized() {
-            ContainerSpace normalizedContainer = container == null
-                ? new ContainerSpace(DEFAULT_CONTAINER_WIDTH, DEFAULT_CONTAINER_HEIGHT, DEFAULT_CONTAINER_DEPTH)
-                : container.normalized();
+            ContainerSpace normalizedContainer = defaultContainer();
             List<BoxPlan> normalizedBoxes = boxes == null || boxes.isEmpty()
                 ? defaultBoxes()
                 : boxes.stream().map(BoxPlan::normalized).toList();
@@ -304,9 +369,13 @@ public class WarehouseScenarioService {
 
         static WarehouseScenarioRequest defaultScenario() {
             return new WarehouseScenarioRequest(
-                new ContainerSpace(DEFAULT_CONTAINER_WIDTH, DEFAULT_CONTAINER_HEIGHT, DEFAULT_CONTAINER_DEPTH),
+                defaultContainer(),
                 defaultBoxes()
             );
+        }
+
+        private static ContainerSpace defaultContainer() {
+            return new ContainerSpace(DEFAULT_CONTAINER_WIDTH, DEFAULT_CONTAINER_HEIGHT, DEFAULT_CONTAINER_DEPTH);
         }
 
         private static List<BoxPlan> defaultBoxes() {

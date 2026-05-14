@@ -338,15 +338,7 @@
   <section>
     <h2>Container Settings</h2>
     <div class="form-grid">
-      <label>Width (mm)
-        <input id="containerWidth" type="number" min="100" max="2000" value="700">
-      </label>
-      <label>Height (mm)
-        <input id="containerHeight" type="number" min="100" max="2000" value="800">
-      </label>
-      <label>Depth (mm)
-        <input id="containerDepth" type="number" min="100" max="2000" value="500">
-      </label>
+      <p>Fixed container: 700W x 800H x 500D mm</p>
       <button id="addBoxButton" type="button">Add box</button>
       <button id="defaultButton" type="button">Stacking sample</button>
     </div>
@@ -607,11 +599,6 @@
     }, body));
   }
 
-  function numberValue(selector, fallback) {
-    const value = Number(document.querySelector(selector).value);
-    return Number.isFinite(value) ? value : fallback;
-  }
-
   function scenarioPayload() {
     const boxes = [...boxRowsEl.querySelectorAll("tr")].map(row => {
       const selectedType = boxTypes[row.querySelector("[data-field='boxType']").value];
@@ -635,9 +622,9 @@
 
     return JSON.stringify({
       container: {
-        width: numberValue("#containerWidth", 12),
-        height: numberValue("#containerHeight", 6),
-        depth: numberValue("#containerDepth", 8)
+        width: 700,
+        height: 800,
+        depth: 500
       },
       boxes
     });
@@ -678,9 +665,6 @@
   }
 
   function loadDefaultRows() {
-    document.getElementById("containerWidth").value = 700;
-    document.getElementById("containerHeight").value = 800;
-    document.getElementById("containerDepth").value = 500;
     boxRowsEl.innerHTML = "";
     addBoxRow({ id: "A", boxType: "TYPE_1", x: 0, y: 0, z: 0, destination: "개봉1동" });
     addBoxRow({ id: "B", boxType: "TOTE", x: 0, y: 45, z: 0, destination: "고척1동" });
