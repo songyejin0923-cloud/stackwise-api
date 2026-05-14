@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Warehouse WebSocket Scenario</title>
+  <title>Warehouse Stacking Scenario</title>
   <style>
     :root {
-      --bg: #f5f7fb;
+      --bg: #f4f6f8;
       --panel: #ffffff;
-      --border: #d7deea;
+      --border: #d5dde8;
       --text: #172033;
       --muted: #667085;
       --accent: #2563eb;
-      --danger: #b42318;
       --ok: #067647;
       --belt: #334155;
-      --x: #f97316;
-      --y: #14b8a6;
+      --a: #f97316;
+      --b: #14b8a6;
+      --c: #8b5cf6;
+      --d: #dc2626;
     }
 
     * {
@@ -31,7 +32,7 @@
     }
 
     main {
-      width: min(1180px, calc(100vw - 32px));
+      width: min(1240px, calc(100vw - 32px));
       margin: 28px auto;
       display: grid;
       gap: 16px;
@@ -60,6 +61,70 @@
       padding: 16px;
     }
 
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
     .top {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -84,39 +149,27 @@
       color: var(--ok);
     }
 
-    .actions {
+    .actions,
+    .form-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
+      gap: 10px;
+      align-items: end;
     }
 
-    button {
-      min-height: 38px;
+    .form-grid label {
+      width: 128px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 12px;
-      background: #fff;
-      color: var(--text);
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    button.primary {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #fff;
-    }
-
-    button:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
+      border-radius: 8px;
     }
 
     .layout {
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
+      grid-template-columns: 0.8fr 1.2fr;
       gap: 16px;
     }
 
@@ -135,10 +188,6 @@
       border: 2px solid #1e293b;
     }
 
-    .belt.short {
-      width: 68%;
-    }
-
     .belt-title {
       position: absolute;
       left: 10px;
@@ -153,7 +202,7 @@
       position: absolute;
       top: 36px;
       left: 12px;
-      width: 54px;
+      min-width: 42px;
       height: 38px;
       border-radius: 6px;
       color: #fff;
@@ -165,34 +214,54 @@
       transition: transform linear;
     }
 
-    .moving-box.x {
-      background: var(--x);
-    }
-
-    .moving-box.y {
-      background: var(--y);
-    }
-
-    .container-wrap {
+    .views {
       display: grid;
-      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
 
-    .container {
+    .view-panel {
+      display: grid;
+      gap: 6px;
+    }
+
+    .view-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .view-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #eef2ff;
+      color: var(--accent);
+      display: inline-grid;
+      place-items: center;
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .container-view {
       position: relative;
       width: 100%;
-      aspect-ratio: 12 / 8;
+      aspect-ratio: var(--view-w, 12) / var(--view-h, 8);
       border: 3px solid #1f2937;
       border-radius: 8px;
       background:
         linear-gradient(to right, rgba(37, 99, 235, 0.16) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(37, 99, 235, 0.16) 1px, transparent 1px),
         #f8fafc;
-      background-size: calc(100% / 12) calc(100% / 8);
+      background-size: calc(100% / var(--view-w, 12)) calc(100% / var(--view-h, 8));
       overflow: hidden;
     }
 
-    .placed-box {
+    .view-box {
       position: absolute;
       border-radius: 6px;
       color: #fff;
@@ -201,27 +270,28 @@
       font-weight: 900;
       border: 2px solid rgba(0,0,0,0.18);
       box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
-      transition: left 220ms ease, top 220ms ease;
+      font-size: 13px;
+      overflow: hidden;
     }
 
-    .placed-box.x {
-      background: var(--x);
+    .layer-one {
+      outline: 2px solid rgba(15, 23, 42, 0.14);
     }
 
-    .placed-box.y {
-      background: var(--y);
+    .top-layer {
+      box-shadow: 0 14px 24px rgba(15, 23, 42, 0.28);
     }
 
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 8px 14px;
       color: var(--muted);
       font-size: 13px;
     }
 
     .log {
-      height: 260px;
+      height: 240px;
       overflow: auto;
       margin: 0;
       border: 1px solid var(--border);
@@ -234,21 +304,13 @@
       white-space: pre-wrap;
     }
 
-    .notice {
-      border-color: #fed7aa;
-      background: #fff7ed;
-      color: #9a3412;
-    }
-
-    @media (max-width: 860px) {
+    @media (max-width: 920px) {
       .top,
-      .layout {
+      .layout,
+      .views {
         grid-template-columns: 1fr;
       }
 
-      .belt.short {
-        width: 100%;
-      }
     }
   </style>
 </head>
@@ -256,8 +318,8 @@
 <main>
   <header class="top">
     <div>
-      <h1>Warehouse WebSocket Scenario</h1>
-      <p>Y arrives first on the short conveyor, occupies (0,0,0), then X is dynamically relocated to avoid collision.</p>
+      <h1>Warehouse Stacking Scenario</h1>
+      <p>박스 크기와 희망 위치를 정하면 서버가 충돌을 피하면서 1층, 2층 적재 위치를 계산합니다.</p>
     </div>
     <span id="status" class="status">DISCONNECTED</span>
   </header>
@@ -273,36 +335,90 @@
     </div>
   </section>
 
+  <section>
+    <h2>Container Settings</h2>
+    <div class="form-grid">
+      <label>Width
+        <input id="containerWidth" type="number" min="4" max="30" value="12">
+      </label>
+      <label>Height
+        <input id="containerHeight" type="number" min="2" max="20" value="6">
+      </label>
+      <label>Depth
+        <input id="containerDepth" type="number" min="4" max="30" value="8">
+      </label>
+      <button id="addBoxButton" type="button">Add box</button>
+      <button id="defaultButton" type="button">Stacking sample</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Box Settings</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Width</th>
+          <th>Height</th>
+          <th>Depth</th>
+          <th>Desired X</th>
+          <th>Desired Y</th>
+          <th>Desired Z</th>
+          <th>Travel ms</th>
+          <th></th>
+        </tr>
+        </thead>
+        <tbody id="boxRows"></tbody>
+      </table>
+    </div>
+  </section>
+
   <div class="layout">
     <section>
       <h2>Conveyor Belts</h2>
       <div class="belts">
         <div class="belt long" id="longBelt">
-          <div class="belt-title">LONG conveyor - X box</div>
-          <div class="moving-box x" id="movingX">X</div>
-        </div>
-        <div class="belt short" id="shortBelt">
-          <div class="belt-title">SHORT conveyor - Y box</div>
-          <div class="moving-box y" id="movingY">Y</div>
+          <div class="belt-title">LONG conveyor</div>
         </div>
       </div>
     </section>
 
-    <section class="container-wrap">
-      <h2>Container A - Top View (x,z)</h2>
-      <div class="legend">
-        <span>Container size: width 12, depth 8</span>
-        <span>X size: 4 x 3 x 3</span>
-        <span>Y size: 3 x 2 x 3</span>
+    <section>
+      <h2>Container Views</h2>
+      <div class="legend" id="legend"></div>
+      <div class="views">
+        <div class="view-panel">
+          <div class="view-title">
+            <span class="view-arrow" title="Top View의 아래쪽 바닥면에서 컨테이너를 바라보는 시점">↑</span>
+            <span>Front View - 정면 (Width x Height)</span>
+          </div>
+          <div class="container-view" data-view-panel="front"></div>
+        </div>
+        <div class="view-panel">
+          <div class="view-title">
+            <span class="view-arrow" title="위에서 아래로 내려다보는 시점">↓</span>
+            <span>Top View - 윗면 (Width x Depth)</span>
+          </div>
+          <div class="container-view" data-view-panel="top"></div>
+        </div>
+        <div class="view-panel">
+          <div class="view-title">
+            <span class="view-arrow" title="컨테이너 왼쪽 면에서 오른쪽 방향으로 바라보는 시점">→</span>
+            <span>Left View - 좌측면 (Depth x Height)</span>
+          </div>
+          <div class="container-view" data-view-panel="left"></div>
+        </div>
+        <div class="view-panel">
+          <div class="view-title">
+            <span class="view-arrow" title="컨테이너 오른쪽 면에서 왼쪽 방향으로 바라보는 시점">←</span>
+            <span>Right View - 우측면 (Depth x Height)</span>
+          </div>
+          <div class="container-view" data-view-panel="right"></div>
+        </div>
       </div>
-      <div class="container" id="container"></div>
     </section>
   </div>
-
-  <section class="notice">
-    <h2>Scenario Point</h2>
-    <p>Both boxes initially want position (0,0,0). Because Y arrives earlier, X must be repositioned by the server. Every connected browser receives the same placement event through WebSocket.</p>
-  </section>
 
   <section>
     <h2>Event Log</h2>
@@ -317,11 +433,73 @@
   const resetButton = document.getElementById("resetButton");
   const disconnectButton = document.getElementById("disconnectButton");
   const clearButton = document.getElementById("clearButton");
+  const addBoxButton = document.getElementById("addBoxButton");
+  const defaultButton = document.getElementById("defaultButton");
   const logEl = document.getElementById("log");
-  const containerEl = document.getElementById("container");
-  const movingX = document.getElementById("movingX");
-  const movingY = document.getElementById("movingY");
+  const legendEl = document.getElementById("legend");
+  const viewPanels = document.querySelectorAll("[data-view-panel]");
+  const boxRowsEl = document.getElementById("boxRows");
+  const longBelt = document.getElementById("longBelt");
 
+  const colors = ["#f97316", "#14b8a6", "#8b5cf6", "#dc2626", "#0891b2", "#65a30d"];
+  const viewConfigs = {
+    front: {
+      arrow: "↑",
+      title: "Front View - 바닥면 쪽 정면에서 본 적재 높이 (Width x Height)",
+      hint: "Top View의 아래쪽 바닥면에서 컨테이너를 바라보는 시점",
+      width: snapshot => snapshot.width,
+      height: snapshot => snapshot.height,
+      depth: box => box.finalPosition.z + box.size.depth,
+      project: (box, snapshot) => ({
+        left: box.finalPosition.x,
+        top: snapshot.height - box.finalPosition.y - box.size.height,
+        width: box.size.width,
+        height: box.size.height
+      })
+    },
+    top: {
+      arrow: "↓",
+      title: "Top View - 위에서 본 모습 (Width x Depth)",
+      hint: "위에서 아래로 내려다보는 시점",
+      width: snapshot => snapshot.width,
+      height: snapshot => snapshot.depth,
+      depth: box => box.finalPosition.y + box.size.height,
+      project: box => ({
+        left: box.finalPosition.x,
+        top: box.finalPosition.z,
+        width: box.size.width,
+        height: box.size.depth
+      })
+    },
+    left: {
+      arrow: "→",
+      title: "Left View - 좌측면에서 본 적재 높이 (Depth x Height)",
+      hint: "컨테이너 왼쪽 면에서 오른쪽 방향으로 바라보는 시점",
+      width: snapshot => snapshot.depth,
+      height: snapshot => snapshot.height,
+      depth: (box, snapshot) => snapshot.width - box.finalPosition.x,
+      project: (box, snapshot) => ({
+        left: box.finalPosition.z,
+        top: snapshot.height - box.finalPosition.y - box.size.height,
+        width: box.size.depth,
+        height: box.size.height
+      })
+    },
+    right: {
+      arrow: "←",
+      title: "Right View - 우측면에서 본 적재 높이 (Depth x Height)",
+      hint: "컨테이너 오른쪽 면에서 왼쪽 방향으로 바라보는 시점",
+      width: snapshot => snapshot.depth,
+      height: snapshot => snapshot.height,
+      depth: box => box.finalPosition.x + box.size.width,
+      project: (box, snapshot) => ({
+        left: snapshot.depth - box.finalPosition.z - box.size.depth,
+        top: snapshot.height - box.finalPosition.y - box.size.height,
+        width: box.size.depth,
+        height: box.size.height
+      })
+    }
+  };
   let socket = null;
   let connected = false;
 
@@ -397,8 +575,7 @@
         }
 
         if (frame.command === "MESSAGE" && frame.body) {
-          const warehouseEvent = JSON.parse(frame.body);
-          handleWarehouseEvent(warehouseEvent);
+          handleWarehouseEvent(JSON.parse(frame.body));
         }
 
         if (frame.command === "ERROR") {
@@ -413,23 +590,84 @@
     });
   }
 
-  function send(destination) {
+  function send(destination, body = "") {
     if (!socket || !connected) {
       return;
     }
-    socket.send(stompFrame("SEND", { destination }));
+    socket.send(stompFrame("SEND", {
+      destination,
+      "content-type": "application/json"
+    }, body));
+  }
+
+  function numberValue(selector, fallback) {
+    const value = Number(document.querySelector(selector).value);
+    return Number.isFinite(value) ? value : fallback;
+  }
+
+  function scenarioPayload() {
+    const boxes = [...boxRowsEl.querySelectorAll("tr")].map(row => ({
+      id: row.querySelector("[data-field='id']").value,
+      size: {
+        width: Number(row.querySelector("[data-field='width']").value),
+        height: Number(row.querySelector("[data-field='height']").value),
+        depth: Number(row.querySelector("[data-field='depth']").value)
+      },
+      desiredPosition: {
+        x: Number(row.querySelector("[data-field='x']").value),
+        y: Number(row.querySelector("[data-field='y']").value),
+        z: Number(row.querySelector("[data-field='z']").value)
+      },
+      conveyor: "LONG",
+      travelMillis: Number(row.querySelector("[data-field='travelMillis']").value)
+    }));
+
+    return JSON.stringify({
+      container: {
+        width: numberValue("#containerWidth", 12),
+        height: numberValue("#containerHeight", 6),
+        depth: numberValue("#containerDepth", 8)
+      },
+      boxes
+    });
+  }
+
+  function addBoxRow(box) {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td><input data-field="id" value="${box.id}" maxlength="8"></td>
+      <td><input data-field="width" type="number" min="1" value="${box.width}"></td>
+      <td><input data-field="height" type="number" min="1" value="${box.height}"></td>
+      <td><input data-field="depth" type="number" min="1" value="${box.depth}"></td>
+      <td><input data-field="x" type="number" min="0" value="${box.x}"></td>
+      <td><input data-field="y" type="number" min="0" value="${box.y}"></td>
+      <td><input data-field="z" type="number" min="0" value="${box.z}"></td>
+      <td><input data-field="travelMillis" type="number" min="300" step="100" value="${box.travelMillis}"></td>
+      <td><button type="button" data-remove>Remove</button></td>
+    `;
+    row.querySelector("[data-remove]").addEventListener("click", () => row.remove());
+    boxRowsEl.appendChild(row);
+  }
+
+  function loadDefaultRows() {
+    document.getElementById("containerWidth").value = 12;
+    document.getElementById("containerHeight").value = 6;
+    document.getElementById("containerDepth").value = 8;
+    boxRowsEl.innerHTML = "";
+    addBoxRow({ id: "A", width: 4, height: 2, depth: 3, x: 0, y: 0, z: 0, conveyor: "LONG", travelMillis: 1800 });
+    addBoxRow({ id: "B", width: 4, height: 2, depth: 3, x: 0, y: 2, z: 0, conveyor: "LONG", travelMillis: 2800 });
+    addBoxRow({ id: "C", width: 3, height: 2, depth: 2, x: 4, y: 0, z: 0, conveyor: "LONG", travelMillis: 3800 });
   }
 
   function handleWarehouseEvent(event) {
     log(`${event.type}: ${event.message}`, event.placedBox || event.box || event.container);
 
     if (event.type === "SCENARIO_STARTED" || event.type === "RESET") {
-      containerEl.innerHTML = "";
-      resetMovingBoxes();
+      clearMovingBoxes();
     }
 
     if (event.type === "BOX_DISPATCHED") {
-      animateConveyor(event.box.id, event.box.travelMillis);
+      animateConveyor(event.box);
     }
 
     if (event.container) {
@@ -437,50 +675,94 @@
     }
   }
 
-  function resetMovingBoxes() {
-    for (const box of [movingX, movingY]) {
-      box.style.display = "none";
-      box.style.transitionDuration = "0ms";
-      box.style.transform = "translateX(0)";
-    }
+  function clearMovingBoxes() {
+    document.querySelectorAll(".moving-box").forEach(box => box.remove());
   }
 
-  function animateConveyor(boxId, travelMillis) {
-    const box = boxId === "X" ? movingX : movingY;
-    const belt = boxId === "X" ? document.getElementById("longBelt") : document.getElementById("shortBelt");
-    const distance = belt.clientWidth - box.clientWidth - 24;
+  function animateConveyor(boxPlan) {
+    const belt = longBelt;
+    const box = document.createElement("div");
+    box.className = "moving-box";
+    box.textContent = boxPlan.id;
+    box.style.background = colorFor(boxPlan.id);
+    belt.appendChild(box);
 
+    const distance = belt.clientWidth - box.clientWidth - 24;
     box.style.display = "flex";
     box.style.transitionDuration = "0ms";
     box.style.transform = "translateX(0)";
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        box.style.transitionDuration = `${travelMillis}ms`;
-        box.style.transform = `translateX(${distance}px)`;
+        box.style.transitionDuration = `${boxPlan.travelMillis}ms`;
+        box.style.transform = `translateX(${Math.max(0, distance)}px)`;
       });
     });
   }
 
   function renderContainer(snapshot) {
-    containerEl.innerHTML = "";
+    legendEl.textContent = `Container ${snapshot.width}W x ${snapshot.height}H x ${snapshot.depth}D`;
+
+    viewPanels.forEach(panel => {
+      renderViewPanel(panel, snapshot, panel.dataset.viewPanel);
+    });
+  }
+
+  function renderViewPanel(panel, snapshot, viewName) {
+    const view = viewConfigs[viewName];
+    const viewWidth = view.width(snapshot);
+    const viewHeight = view.height(snapshot);
+
+    panel.innerHTML = "";
+    panel.style.setProperty("--view-w", viewWidth);
+    panel.style.setProperty("--view-h", viewHeight);
+
     for (const placedBox of snapshot.placedBoxes) {
+      const projected = view.project(placedBox, snapshot);
       const box = document.createElement("div");
-      box.className = `placed-box ${placedBox.id.toLowerCase()}`;
-      box.textContent = `${placedBox.id} (${placedBox.finalPosition.x},${placedBox.finalPosition.y},${placedBox.finalPosition.z})`;
-      box.style.left = `${placedBox.finalPosition.x / snapshot.width * 100}%`;
-      box.style.top = `${placedBox.finalPosition.z / snapshot.depth * 100}%`;
-      box.style.width = `${placedBox.size.width / snapshot.width * 100}%`;
-      box.style.height = `${placedBox.size.depth / snapshot.depth * 100}%`;
-      containerEl.appendChild(box);
+      box.className = `view-box layer-one ${viewName === "top" && placedBox.layer > 1 ? "top-layer" : ""}`;
+      box.textContent = `${placedBox.id} ${placedBox.layer}F`;
+      box.title = positionText(placedBox);
+      box.style.background = colorFor(placedBox.id);
+      box.style.left = `${projected.left / viewWidth * 100}%`;
+      box.style.top = `${projected.top / viewHeight * 100}%`;
+      box.style.width = `${projected.width / viewWidth * 100}%`;
+      box.style.height = `${projected.height / viewHeight * 100}%`;
+      box.style.zIndex = view.depth(placedBox, snapshot);
+      panel.appendChild(box);
     }
   }
 
+  function positionText(placedBox) {
+    const p = placedBox.finalPosition;
+    const s = placedBox.size;
+    return `${placedBox.id}: ${s.width}W x ${s.height}H x ${s.depth}D at (${p.x}, ${p.y}, ${p.z})`;
+  }
+
+  function colorFor(id) {
+    const code = [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+    return colors[code % colors.length];
+  }
+
   connectButton.addEventListener("click", connect);
-  startButton.addEventListener("click", () => send("/app/warehouse.start"));
-  resetButton.addEventListener("click", () => send("/app/warehouse.reset"));
+  startButton.addEventListener("click", () => send("/app/warehouse.start", scenarioPayload()));
+  resetButton.addEventListener("click", () => send("/app/warehouse.reset", "{}"));
   disconnectButton.addEventListener("click", () => socket?.close());
   clearButton.addEventListener("click", () => logEl.textContent = "");
+  addBoxButton.addEventListener("click", () => addBoxRow({
+    id: String.fromCharCode(65 + boxRowsEl.children.length),
+    width: 2,
+    height: 2,
+    depth: 2,
+    x: 0,
+    y: 0,
+    z: 0,
+    conveyor: "LONG",
+    travelMillis: 2000
+  }));
+  defaultButton.addEventListener("click", loadDefaultRows);
+
+  loadDefaultRows();
 </script>
 </body>
 </html>
