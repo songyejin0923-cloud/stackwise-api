@@ -7,16 +7,25 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class WarehouseScenarioService {
 
     private static final String TOPIC = "/topic/warehouse";
-    private static final int DEFAULT_CONTAINER_WIDTH = 12;
-    private static final int DEFAULT_CONTAINER_HEIGHT = 6;
-    private static final int DEFAULT_CONTAINER_DEPTH = 8;
+    private static final int DEFAULT_CONTAINER_WIDTH = 700;
+    private static final int DEFAULT_CONTAINER_HEIGHT = 800;
+    private static final int DEFAULT_CONTAINER_DEPTH = 500;
+    private static final long DISPATCH_INTERVAL_MILLIS = 1_200L;
+    private static final long CONVEYOR_TRAVEL_MILLIS = 2_200L;
+    private static final double SUPPORT_THRESHOLD = 0.6;
+    private static final double HEIGHT_WEIGHT = 10.0;
+    private static final double DEPTH_WEIGHT = 1.0;
+    private static final double WIDTH_WEIGHT = 0.1;
+    private static final double ROUTE_WEIGHT = 4.0;
 
     private final SimpMessagingTemplate messagingTemplate;
     private final Object lock = new Object();
@@ -44,8 +53,15 @@ public class WarehouseScenarioService {
             snapshot()
         ));
 
-        for (BoxPlan box : scenarioRequest.boxes()) {
-            dispatch(currentRunId, box);
+        List<BoxPlan> boxes = scenarioRequest.boxes().stream()
+            .sorted(Comparator
+                .comparingInt((BoxPlan box) -> Destination.from(box.destination()).distanceRank())
+                .reversed()
+                .thenComparing(BoxPlan::id))
+            .toList();
+
+        for (int i = 0; i < boxes.size(); i++) {
+            dispatch(currentRunId, boxes.get(i), i * DISPATCH_INTERVAL_MILLIS);
         }
     }
 
@@ -57,18 +73,21 @@ public class WarehouseScenarioService {
         publish(WarehouseEvent.info("RESET", "Container placement was reset.", snapshot()));
     }
 
-    private void dispatch(long currentRunId, BoxPlan box) {
-        publish(WarehouseEvent.box(
-            "BOX_DISPATCHED",
-            box.id() + " box entered the " + box.conveyor() + " conveyor.",
-            box,
-            null,
-            false,
-            snapshot()
-        ));
-
+    private void dispatch(long currentRunId, BoxPlan box, long dispatchDelayMillis) {
         Thread.startVirtualThread(() -> {
             try {
+                Thread.sleep(dispatchDelayMillis);
+                if (!isCurrentRun(currentRunId)) {
+                    return;
+                }
+                publish(WarehouseEvent.box(
+                    "BOX_DISPATCHED",
+                    box.id() + " box for " + box.destination() + " entered the " + box.conveyor() + " conveyor.",
+                    box,
+                    null,
+                    false,
+                    snapshot()
+                ));
                 Thread.sleep(box.travelMillis());
                 if (!isCurrentRun(currentRunId)) {
                     return;
@@ -98,6 +117,7 @@ public class WarehouseScenarioService {
                 box.desiredPosition(),
                 finalPosition,
                 box.conveyor(),
+                box.destination(),
                 layerOf(finalPosition),
                 LocalDateTime.now()
             );
@@ -123,17 +143,15 @@ public class WarehouseScenarioService {
         validateBoxFits(box);
 
         List<Position3d> candidates = candidatePositions(box.size());
-        candidates.sort(Comparator
-            .comparingInt((Position3d position) -> distance(position, box.desiredPosition()))
-            .thenComparingInt(Position3d::y)
-            .thenComparingInt(Position3d::z)
-            .thenComparingInt(Position3d::x));
-
         return candidates.stream()
-            .filter(candidate -> isSupported(candidate, box.size()))
-            .filter(candidate -> placedBoxes.stream()
-                .noneMatch(placedBox -> overlaps(candidate, box.size(), placedBox.finalPosition(), placedBox.size())))
-            .findFirst()
+            .map(candidate -> evaluate(candidate, box))
+            .filter(PositionEvaluation::placeable)
+            .min(Comparator
+                .comparingDouble(PositionEvaluation::score)
+                .thenComparingInt(evaluation -> evaluation.position().y())
+                .thenComparingInt(evaluation -> evaluation.position().z())
+                .thenComparingInt(evaluation -> evaluation.position().x()))
+            .map(PositionEvaluation::position)
             .orElseThrow(() -> new IllegalStateException("No available container space for " + box.id() + " box."));
     }
 
@@ -145,46 +163,102 @@ public class WarehouseScenarioService {
     }
 
     private List<Position3d> candidatePositions(Size3d size) {
-        List<Integer> yCandidates = new ArrayList<>();
-        yCandidates.add(0);
+        Set<Position3d> candidates = new LinkedHashSet<>();
+        candidates.add(new Position3d(0, 0, 0));
+
         for (PlacedBox placedBox : placedBoxes) {
+            int right = placedBox.finalPosition().x() + placedBox.size().width();
             int top = placedBox.finalPosition().y() + placedBox.size().height();
-            if (top <= container.height() - size.height() && !yCandidates.contains(top)) {
-                yCandidates.add(top);
+            int back = placedBox.finalPosition().z() + placedBox.size().depth();
+            int x = placedBox.finalPosition().x();
+            int y = placedBox.finalPosition().y();
+            int z = placedBox.finalPosition().z();
+
+            if (right <= container.width() - size.width()) {
+                candidates.add(new Position3d(right, y, z));
+            }
+            if (top <= container.height() - size.height()) {
+                candidates.add(new Position3d(x, top, z));
+            }
+            if (back <= container.depth() - size.depth()) {
+                candidates.add(new Position3d(x, y, back));
             }
         }
 
-        List<Position3d> candidates = new ArrayList<>();
-        for (int y : yCandidates) {
-            for (int z = 0; z <= container.depth() - size.depth(); z++) {
-                for (int x = 0; x <= container.width() - size.width(); x++) {
-                    candidates.add(new Position3d(x, y, z));
-                }
-            }
-        }
-        return candidates;
+        return new ArrayList<>(candidates);
     }
 
-    private boolean isSupported(Position3d position, Size3d size) {
+    private PositionEvaluation evaluate(Position3d position, BoxPlan box) {
+        Size3d size = box.size();
+        if (!inside(position, size)) {
+            return PositionEvaluation.rejected(position);
+        }
+
+        boolean collision = placedBoxes.stream()
+            .anyMatch(placedBox -> overlaps(position, size, placedBox.finalPosition(), placedBox.size()));
+        if (collision) {
+            return PositionEvaluation.rejected(position);
+        }
+
+        double supportRatio = supportRatio(position, size);
+        if (supportRatio < SUPPORT_THRESHOLD) {
+            return PositionEvaluation.rejected(position, supportRatio);
+        }
+
+        return PositionEvaluation.accepted(position, supportRatio, score(position, box));
+    }
+
+    private boolean inside(Position3d position, Size3d size) {
+        return position.x() >= 0
+            && position.y() >= 0
+            && position.z() >= 0
+            && position.x() + size.width() <= container.width()
+            && position.y() + size.height() <= container.height()
+            && position.z() + size.depth() <= container.depth();
+    }
+
+    private double supportRatio(Position3d position, Size3d size) {
         if (position.y() == 0) {
-            return true;
+            return 1.0;
         }
 
-        return placedBoxes.stream()
+        double supportedArea = placedBoxes.stream()
             .filter(placedBox -> placedBox.finalPosition().y() + placedBox.size().height() == position.y())
-            .anyMatch(placedBox -> containsFootprint(placedBox.finalPosition(), placedBox.size(), position, size));
+            .mapToDouble(placedBox -> supportArea(placedBox, position, size))
+            .sum();
+
+        double bottomArea = (double) size.width() * size.depth();
+        return Math.min(1.0, supportedArea / bottomArea);
     }
 
-    private boolean containsFootprint(Position3d basePosition, Size3d baseSize, Position3d targetPosition, Size3d targetSize) {
-        boolean containsX = basePosition.x() <= targetPosition.x()
-            && targetPosition.x() + targetSize.width() <= basePosition.x() + baseSize.width();
-        boolean containsZ = basePosition.z() <= targetPosition.z()
-            && targetPosition.z() + targetSize.depth() <= basePosition.z() + baseSize.depth();
-        return containsX && containsZ;
+    private double supportArea(PlacedBox placedBox, Position3d position, Size3d size) {
+        Position3d basePosition = placedBox.finalPosition();
+        Size3d baseSize = placedBox.size();
+        int overlapX = Math.max(0,
+            Math.min(position.x() + size.width(), basePosition.x() + baseSize.width())
+                - Math.max(position.x(), basePosition.x()));
+        int overlapZ = Math.max(0,
+            Math.min(position.z() + size.depth(), basePosition.z() + baseSize.depth())
+                - Math.max(position.z(), basePosition.z()));
+        return (double) overlapX * overlapZ;
     }
 
-    private int distance(Position3d left, Position3d right) {
-        return Math.abs(left.x() - right.x()) + Math.abs(left.y() - right.y()) + Math.abs(left.z() - right.z());
+    private double score(Position3d position, BoxPlan box) {
+        return HEIGHT_WEIGHT * position.y()
+            + DEPTH_WEIGHT * position.z()
+            + WIDTH_WEIGHT * position.x()
+            + ROUTE_WEIGHT * routePenalty(position, box);
+    }
+
+    private double routePenalty(Position3d position, BoxPlan box) {
+        Destination destination = Destination.from(box.destination());
+        int availableDepth = Math.max(0, container.depth() - box.size().depth());
+        double preferredZ = switch (destination) {
+            case GOCHEOK -> 0.0;
+            case GURO -> availableDepth / 2.0;
+            case GAEBONG -> availableDepth;
+        };
+        return Math.abs(preferredZ - position.z());
     }
 
     private int layerOf(Position3d position) {
@@ -237,9 +311,9 @@ public class WarehouseScenarioService {
 
         private static List<BoxPlan> defaultBoxes() {
             return List.of(
-                new BoxPlan("A", new Size3d(4, 2, 3), new Position3d(0, 0, 0), "LONG", 1_800L),
-                new BoxPlan("B", new Size3d(4, 2, 3), new Position3d(0, 2, 0), "LONG", 2_800L),
-                new BoxPlan("C", new Size3d(3, 2, 2), new Position3d(4, 0, 0), "LONG", 3_800L)
+                new BoxPlan("A", new Size3d(110, 45, 95), new Position3d(0, 0, 0), "LONG", "개봉1동", CONVEYOR_TRAVEL_MILLIS),
+                new BoxPlan("B", new Size3d(100, 50, 66), new Position3d(0, 45, 0), "LONG", "고척1동", CONVEYOR_TRAVEL_MILLIS),
+                new BoxPlan("C", new Size3d(135, 75, 90), new Position3d(110, 0, 0), "LONG", "구로1동", CONVEYOR_TRAVEL_MILLIS)
             );
         }
     }
@@ -248,9 +322,9 @@ public class WarehouseScenarioService {
 
         ContainerSpace normalized() {
             return new ContainerSpace(
-                clamp(width, 4, 30),
-                clamp(height, 2, 20),
-                clamp(depth, 4, 30)
+                clamp(width, 100, 2_000),
+                clamp(height, 100, 2_000),
+                clamp(depth, 100, 2_000)
             );
         }
     }
@@ -259,9 +333,9 @@ public class WarehouseScenarioService {
 
         Size3d normalized() {
             return new Size3d(
-                clamp(width, 1, 30),
-                clamp(height, 1, 20),
-                clamp(depth, 1, 30)
+                clamp(width, 1, 2_000),
+                clamp(height, 1, 2_000),
+                clamp(depth, 1, 2_000)
             );
         }
     }
@@ -273,11 +347,32 @@ public class WarehouseScenarioService {
         }
     }
 
+    private record PositionEvaluation(
+        Position3d position,
+        double supportRatio,
+        double score,
+        boolean placeable
+    ) {
+
+        static PositionEvaluation accepted(Position3d position, double supportRatio, double score) {
+            return new PositionEvaluation(position, supportRatio, score, true);
+        }
+
+        static PositionEvaluation rejected(Position3d position) {
+            return new PositionEvaluation(position, 0.0, Double.MAX_VALUE, false);
+        }
+
+        static PositionEvaluation rejected(Position3d position, double supportRatio) {
+            return new PositionEvaluation(position, supportRatio, Double.MAX_VALUE, false);
+        }
+    }
+
     public record BoxPlan(
         String id,
         Size3d size,
         Position3d desiredPosition,
         String conveyor,
+        String destination,
         long travelMillis
     ) {
 
@@ -285,8 +380,8 @@ public class WarehouseScenarioService {
             String normalizedId = id == null || id.isBlank() ? "BOX" : id.trim().toUpperCase();
             Size3d normalizedSize = size == null ? new Size3d(2, 2, 2) : size.normalized();
             Position3d normalizedPosition = desiredPosition == null ? new Position3d(0, 0, 0) : desiredPosition.normalized();
-            long normalizedTravelMillis = Math.max(300L, Math.min(travelMillis, 30_000L));
-            return new BoxPlan(normalizedId, normalizedSize, normalizedPosition, "LONG", normalizedTravelMillis);
+            String normalizedDestination = Destination.from(destination).label();
+            return new BoxPlan(normalizedId, normalizedSize, normalizedPosition, "LONG", normalizedDestination, CONVEYOR_TRAVEL_MILLIS);
         }
     }
 
@@ -296,6 +391,7 @@ public class WarehouseScenarioService {
         Position3d desiredPosition,
         Position3d finalPosition,
         String conveyor,
+        String destination,
         int layer,
         LocalDateTime arrivedAt
     ) {
@@ -332,5 +428,40 @@ public class WarehouseScenarioService {
 
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(value, max));
+    }
+
+    private enum Destination {
+        GOCHEOK("고척1동", 1),
+        GURO("구로1동", 2),
+        GAEBONG("개봉1동", 3);
+
+        private final String label;
+        private final int distanceRank;
+
+        Destination(String label, int distanceRank) {
+            this.label = label;
+            this.distanceRank = distanceRank;
+        }
+
+        String label() {
+            return label;
+        }
+
+        int distanceRank() {
+            return distanceRank;
+        }
+
+        static Destination from(String value) {
+            if (value == null || value.isBlank()) {
+                return GURO;
+            }
+            String normalized = value.trim();
+            for (Destination destination : values()) {
+                if (destination.label.equals(normalized) || destination.name().equalsIgnoreCase(normalized)) {
+                    return destination;
+                }
+            }
+            return GURO;
+        }
     }
 }

@@ -338,14 +338,14 @@
   <section>
     <h2>Container Settings</h2>
     <div class="form-grid">
-      <label>Width
-        <input id="containerWidth" type="number" min="4" max="30" value="12">
+      <label>Width (mm)
+        <input id="containerWidth" type="number" min="100" max="2000" value="700">
       </label>
-      <label>Height
-        <input id="containerHeight" type="number" min="2" max="20" value="6">
+      <label>Height (mm)
+        <input id="containerHeight" type="number" min="100" max="2000" value="800">
       </label>
-      <label>Depth
-        <input id="containerDepth" type="number" min="4" max="30" value="8">
+      <label>Depth (mm)
+        <input id="containerDepth" type="number" min="100" max="2000" value="500">
       </label>
       <button id="addBoxButton" type="button">Add box</button>
       <button id="defaultButton" type="button">Stacking sample</button>
@@ -359,13 +359,12 @@
         <thead>
         <tr>
           <th>ID</th>
-          <th>Width</th>
-          <th>Height</th>
-          <th>Depth</th>
+          <th>Box Type</th>
+          <th>Size (W x D x H)</th>
           <th>Desired X</th>
           <th>Desired Y</th>
           <th>Desired Z</th>
-          <th>Travel ms</th>
+          <th>Destination</th>
           <th></th>
         </tr>
         </thead>
@@ -442,6 +441,14 @@
   const longBelt = document.getElementById("longBelt");
 
   const colors = ["#f97316", "#14b8a6", "#8b5cf6", "#dc2626", "#0891b2", "#65a30d"];
+  const conveyorTravelMillis = 2200;
+  const boxTypes = {
+    "TYPE_1": { label: "1호", width: 110, depth: 95, height: 45 },
+    "TYPE_2": { label: "2호", width: 135, depth: 90, height: 75 },
+    "TYPE_3": { label: "3호", width: 170, depth: 125, height: 105 },
+    "TYPE_4": { label: "4호", width: 205, depth: 155, height: 140 },
+    "TOTE": { label: "토트박스", width: 100, depth: 66, height: 50 }
+  };
   const viewConfigs = {
     front: {
       arrow: "↑",
@@ -606,21 +613,25 @@
   }
 
   function scenarioPayload() {
-    const boxes = [...boxRowsEl.querySelectorAll("tr")].map(row => ({
-      id: row.querySelector("[data-field='id']").value,
-      size: {
-        width: Number(row.querySelector("[data-field='width']").value),
-        height: Number(row.querySelector("[data-field='height']").value),
-        depth: Number(row.querySelector("[data-field='depth']").value)
-      },
-      desiredPosition: {
-        x: Number(row.querySelector("[data-field='x']").value),
-        y: Number(row.querySelector("[data-field='y']").value),
-        z: Number(row.querySelector("[data-field='z']").value)
-      },
-      conveyor: "LONG",
-      travelMillis: Number(row.querySelector("[data-field='travelMillis']").value)
-    }));
+    const boxes = [...boxRowsEl.querySelectorAll("tr")].map(row => {
+      const selectedType = boxTypes[row.querySelector("[data-field='boxType']").value];
+      return {
+        id: row.querySelector("[data-field='id']").value,
+        size: {
+          width: selectedType.width,
+          height: selectedType.height,
+          depth: selectedType.depth
+        },
+        desiredPosition: {
+          x: Number(row.querySelector("[data-field='x']").value),
+          y: Number(row.querySelector("[data-field='y']").value),
+          z: Number(row.querySelector("[data-field='z']").value)
+        },
+        conveyor: "LONG",
+        destination: row.querySelector("[data-field='destination']").value,
+        travelMillis: conveyorTravelMillis
+      };
+    });
 
     return JSON.stringify({
       container: {
@@ -634,29 +645,46 @@
 
   function addBoxRow(box) {
     const row = document.createElement("tr");
+    const boxType = box.boxType || "TYPE_1";
+    const selectedType = boxTypes[boxType];
+    const typeOptions = Object.entries(boxTypes)
+      .map(([value, type]) => `<option value="${value}" ${value === boxType ? "selected" : ""}>${type.label}</option>`)
+      .join("");
     row.innerHTML = `
       <td><input data-field="id" value="${box.id}" maxlength="8"></td>
-      <td><input data-field="width" type="number" min="1" value="${box.width}"></td>
-      <td><input data-field="height" type="number" min="1" value="${box.height}"></td>
-      <td><input data-field="depth" type="number" min="1" value="${box.depth}"></td>
+      <td><select data-field="boxType">${typeOptions}</select></td>
+      <td data-field="sizeText">${formatBoxTypeSize(selectedType)}</td>
       <td><input data-field="x" type="number" min="0" value="${box.x}"></td>
       <td><input data-field="y" type="number" min="0" value="${box.y}"></td>
       <td><input data-field="z" type="number" min="0" value="${box.z}"></td>
-      <td><input data-field="travelMillis" type="number" min="300" step="100" value="${box.travelMillis}"></td>
+      <td>
+        <select data-field="destination">
+          <option value="고척1동" ${box.destination === "고척1동" ? "selected" : ""}>고척1동</option>
+          <option value="구로1동" ${box.destination === "구로1동" ? "selected" : ""}>구로1동</option>
+          <option value="개봉1동" ${box.destination === "개봉1동" ? "selected" : ""}>개봉1동</option>
+        </select>
+      </td>
       <td><button type="button" data-remove>Remove</button></td>
     `;
+    row.querySelector("[data-field='boxType']").addEventListener("change", event => {
+      row.querySelector("[data-field='sizeText']").textContent = formatBoxTypeSize(boxTypes[event.target.value]);
+    });
     row.querySelector("[data-remove]").addEventListener("click", () => row.remove());
     boxRowsEl.appendChild(row);
   }
 
+  function formatBoxTypeSize(type) {
+    return `${type.width} x ${type.depth} x ${type.height}mm`;
+  }
+
   function loadDefaultRows() {
-    document.getElementById("containerWidth").value = 12;
-    document.getElementById("containerHeight").value = 6;
-    document.getElementById("containerDepth").value = 8;
+    document.getElementById("containerWidth").value = 700;
+    document.getElementById("containerHeight").value = 800;
+    document.getElementById("containerDepth").value = 500;
     boxRowsEl.innerHTML = "";
-    addBoxRow({ id: "A", width: 4, height: 2, depth: 3, x: 0, y: 0, z: 0, conveyor: "LONG", travelMillis: 1800 });
-    addBoxRow({ id: "B", width: 4, height: 2, depth: 3, x: 0, y: 2, z: 0, conveyor: "LONG", travelMillis: 2800 });
-    addBoxRow({ id: "C", width: 3, height: 2, depth: 2, x: 4, y: 0, z: 0, conveyor: "LONG", travelMillis: 3800 });
+    addBoxRow({ id: "A", boxType: "TYPE_1", x: 0, y: 0, z: 0, destination: "개봉1동" });
+    addBoxRow({ id: "B", boxType: "TOTE", x: 0, y: 45, z: 0, destination: "고척1동" });
+    addBoxRow({ id: "C", boxType: "TYPE_2", x: 110, y: 0, z: 0, destination: "구로1동" });
   }
 
   function handleWarehouseEvent(event) {
@@ -751,14 +779,11 @@
   clearButton.addEventListener("click", () => logEl.textContent = "");
   addBoxButton.addEventListener("click", () => addBoxRow({
     id: String.fromCharCode(65 + boxRowsEl.children.length),
-    width: 2,
-    height: 2,
-    depth: 2,
+    boxType: "TYPE_1",
     x: 0,
     y: 0,
     z: 0,
-    conveyor: "LONG",
-    travelMillis: 2000
+    destination: "구로1동"
   }));
   defaultButton.addEventListener("click", loadDefaultRows);
 
