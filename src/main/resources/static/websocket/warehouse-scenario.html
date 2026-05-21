@@ -20,9 +20,7 @@
       --d: #dc2626;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -38,21 +36,9 @@
       gap: 16px;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 24px;
-    }
-
-    h2 {
-      margin: 0 0 10px;
-      font-size: 16px;
-    }
-
-    p {
-      margin: 6px 0 0;
-      color: var(--muted);
-      line-height: 1.5;
-    }
+    h1 { margin: 0; font-size: 24px; }
+    h2 { margin: 0 0 10px; font-size: 16px; }
+    p { margin: 6px 0 0; color: var(--muted); line-height: 1.5; }
 
     section {
       background: var(--panel);
@@ -70,8 +56,7 @@
       text-transform: uppercase;
     }
 
-    input,
-    select {
+    input, select {
       width: 100%;
       min-height: 36px;
       border: 1px solid var(--border);
@@ -100,30 +85,18 @@
       color: #fff;
     }
 
-    button:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-    }
+    button:disabled { cursor: not-allowed; opacity: 0.55; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 860px;
-    }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
 
-    th,
-    td {
+    th, td {
       border-bottom: 1px solid var(--border);
       padding: 8px;
       text-align: left;
       vertical-align: top;
     }
 
-    th {
-      color: var(--muted);
-      font-size: 12px;
-      text-transform: uppercase;
-    }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
 
     .top {
       display: grid;
@@ -144,22 +117,16 @@
       font-weight: 800;
     }
 
-    .status.connected {
-      background: #ecfdf3;
-      color: var(--ok);
-    }
+    .status.connected { background: #ecfdf3; color: var(--ok); }
 
-    .actions,
-    .form-grid {
+    .actions, .form-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: end;
     }
 
-    .form-grid label {
-      width: 128px;
-    }
+    .form-grid label { width: 128px; }
 
     .table-wrap {
       overflow-x: auto;
@@ -173,10 +140,7 @@
       gap: 16px;
     }
 
-    .belts {
-      display: grid;
-      gap: 14px;
-    }
+    .belts { display: grid; gap: 14px; }
 
     .belt {
       position: relative;
@@ -220,10 +184,7 @@
       gap: 12px;
     }
 
-    .view-panel {
-      display: grid;
-      gap: 6px;
-    }
+    .view-panel { display: grid; gap: 6px; }
 
     .view-title {
       display: flex;
@@ -254,9 +215,9 @@
       border: 3px solid #1f2937;
       border-radius: 8px;
       background:
-        linear-gradient(to right, rgba(37, 99, 235, 0.16) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(37, 99, 235, 0.16) 1px, transparent 1px),
-        #f8fafc;
+              linear-gradient(to right, rgba(37, 99, 235, 0.16) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(37, 99, 235, 0.16) 1px, transparent 1px),
+              #f8fafc;
       background-size: calc(100% / var(--view-w, 12)) calc(100% / var(--view-h, 8));
       overflow: hidden;
     }
@@ -274,13 +235,8 @@
       overflow: hidden;
     }
 
-    .layer-one {
-      outline: 2px solid rgba(15, 23, 42, 0.14);
-    }
-
-    .top-layer {
-      box-shadow: 0 14px 24px rgba(15, 23, 42, 0.28);
-    }
+    .layer-one { outline: 2px solid rgba(15, 23, 42, 0.14); }
+    .top-layer { box-shadow: 0 14px 24px rgba(15, 23, 42, 0.28); }
 
     .legend {
       display: flex;
@@ -288,7 +244,54 @@
       gap: 8px 14px;
       color: var(--muted);
       font-size: 13px;
+      margin-bottom: 10px;
     }
+
+    /* ── 부피 점유율 바 ── */
+    .volume-bar-wrap {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .volume-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .volume-bar-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .volume-bar-detail {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .volume-bar-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .volume-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.4s ease, background 0.3s ease;
+    }
+
+    .volume-bar-fill.high  { background: #f97316; }
+    .volume-bar-fill.full  { background: #dc2626; }
 
     .log {
       height: 240px;
@@ -304,13 +307,39 @@
       white-space: pre-wrap;
     }
 
-    @media (max-width: 920px) {
-      .top,
-      .layout,
-      .views {
-        grid-template-columns: 1fr;
-      }
+    /* ── 무게 등급 배지 ── */
+    .weight-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .weight-badge.heavy  { background: #fee2e2; color: #991b1b; }
+    .weight-badge.medium { background: #fef3c7; color: #92400e; }
+    .weight-badge.light  { background: #ecfdf5; color: #065f46; }
 
+    /* ── 적재 우선순위 안내 배너 ── */
+    .sort-notice {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #1d4ed8;
+      margin-bottom: 0;
+    }
+    .sort-notice strong { font-weight: 800; }
+
+    @media (max-width: 920px) {
+      .top, .layout, .views { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -346,6 +375,11 @@
 
   <section>
     <h2>Box Settings</h2>
+    <!-- 적재 우선순위 안내 배너 -->
+    <div class="sort-notice" style="margin-bottom: 12px;">
+      <span>⚖️</span>
+      <span><strong>휴머노이드 최적 적재:</strong> heavy/medium → 1층 앞-왼쪽부터, light → 2층 앞-왼쪽부터 자동 배치. 로봇 동작: ① 내려놓기 → ② 앞으로 밀기 → ③ 왼쪽으로 밀기</span>
+    </div>
     <div class="table-wrap">
       <table>
         <thead>
@@ -353,6 +387,7 @@
           <th>ID</th>
           <th>Box Type</th>
           <th>Size (W x D x H)</th>
+          <th>무게 등급</th>
           <th>Desired X</th>
           <th>Desired Y</th>
           <th>Desired Z</th>
@@ -377,7 +412,19 @@
 
     <section>
       <h2>Container Views</h2>
+
       <div class="legend" id="legend"></div>
+
+      <div class="volume-bar-wrap" id="volumeBarWrap">
+        <div class="volume-bar-header">
+          <span class="volume-bar-label" id="volumeBarLabel">점유율 0%</span>
+          <span class="volume-bar-detail" id="volumeBarDetail"></span>
+        </div>
+        <div class="volume-bar-track">
+          <div class="volume-bar-fill" id="volumeBarFill"></div>
+        </div>
+      </div>
+
       <div class="views">
         <div class="view-panel">
           <div class="view-title">
@@ -418,87 +465,92 @@
 </main>
 
 <script>
-  const statusEl = document.getElementById("status");
-  const connectButton = document.getElementById("connectButton");
-  const startButton = document.getElementById("startButton");
-  const resetButton = document.getElementById("resetButton");
+  const statusEl         = document.getElementById("status");
+  const connectButton    = document.getElementById("connectButton");
+  const startButton      = document.getElementById("startButton");
+  const resetButton      = document.getElementById("resetButton");
   const disconnectButton = document.getElementById("disconnectButton");
-  const clearButton = document.getElementById("clearButton");
-  const addBoxButton = document.getElementById("addBoxButton");
-  const defaultButton = document.getElementById("defaultButton");
-  const logEl = document.getElementById("log");
-  const legendEl = document.getElementById("legend");
-  const viewPanels = document.querySelectorAll("[data-view-panel]");
-  const boxRowsEl = document.getElementById("boxRows");
-  const longBelt = document.getElementById("longBelt");
+  const clearButton      = document.getElementById("clearButton");
+  const addBoxButton     = document.getElementById("addBoxButton");
+  const defaultButton    = document.getElementById("defaultButton");
+  const logEl            = document.getElementById("log");
+  const legendEl         = document.getElementById("legend");
+  const viewPanels       = document.querySelectorAll("[data-view-panel]");
+  const boxRowsEl        = document.getElementById("boxRows");
+  const longBelt         = document.getElementById("longBelt");
+
+  const volumeBarWrap    = document.getElementById("volumeBarWrap");
+  const volumeBarLabel   = document.getElementById("volumeBarLabel");
+  const volumeBarDetail  = document.getElementById("volumeBarDetail");
+  const volumeBarFill    = document.getElementById("volumeBarFill");
 
   const colors = ["#f97316", "#14b8a6", "#8b5cf6", "#dc2626", "#0891b2", "#65a30d"];
   const conveyorTravelMillis = 2200;
+
+  // ── 박스 타입 정의에 weightGrade(무게 등급) 추가 ──────────────────────────
+  // weightGrade: "heavy"(무거움) / "medium"(중간) / "light"(가벼움)
+  // 이 값이 자동 정렬 및 desiredY 재계산에 활용됩니다.
   const boxTypes = {
-    "TYPE_1": { label: "1호", width: 110, depth: 95, height: 45 },
-    "TYPE_2": { label: "2호", width: 135, depth: 90, height: 75 },
-    "TYPE_3": { label: "3호", width: 170, depth: 125, height: 105 },
-    "TYPE_4": { label: "4호", width: 205, depth: 155, height: 140 },
-    "TOTE": { label: "토트박스", width: 100, depth: 66, height: 50 }
+    "TYPE_1": { label: "1호",      width: 110, depth:  95, height:  45, weightGrade: "light"  },
+    "TYPE_2": { label: "2호",      width: 135, depth:  90, height:  75, weightGrade: "light"  },
+    "TYPE_3": { label: "3호",      width: 170, depth: 125, height: 105, weightGrade: "medium" },
+    "TYPE_4": { label: "4호",      width: 205, depth: 155, height: 140, weightGrade: "heavy"  },
+    "TOTE":   { label: "토트박스", width: 100, depth:  66, height:  50, weightGrade: "light"  }
   };
+
+  // weightGrade → 정렬 우선순위 숫자 (낮을수록 먼저 = 1층 배치)
+  const weightOrder = { heavy: 0, medium: 1, light: 2 };
+
+  // weightGrade → 배지 레이블
+  const weightLabels = { heavy: "🔴 무거움", medium: "🟡 중간", light: "🟢 가벼움" };
+
   const viewConfigs = {
     front: {
-      arrow: "↑",
-      title: "Front View - 바닥면 쪽 정면에서 본 적재 높이 (Width x Height)",
-      hint: "Top View의 아래쪽 바닥면에서 컨테이너를 바라보는 시점",
-      width: snapshot => snapshot.width,
-      height: snapshot => snapshot.height,
-      depth: box => box.finalPosition.z + box.size.depth,
+      width:   snapshot => snapshot.width,
+      height:  snapshot => snapshot.height,
+      depth:   box => box.finalPosition.z + box.size.depth,
       project: (box, snapshot) => ({
-        left: box.finalPosition.x,
-        top: snapshot.height - box.finalPosition.y - box.size.height,
-        width: box.size.width,
+        left:   box.finalPosition.x,
+        top:    snapshot.height - box.finalPosition.y - box.size.height,
+        width:  box.size.width,
         height: box.size.height
       })
     },
     top: {
-      arrow: "↓",
-      title: "Top View - 위에서 본 모습 (Width x Depth)",
-      hint: "위에서 아래로 내려다보는 시점",
-      width: snapshot => snapshot.width,
-      height: snapshot => snapshot.depth,
-      depth: box => box.finalPosition.y + box.size.height,
+      width:   snapshot => snapshot.width,
+      height:  snapshot => snapshot.depth,
+      depth:   box => box.finalPosition.y + box.size.height,
       project: box => ({
-        left: box.finalPosition.x,
-        top: box.finalPosition.z,
-        width: box.size.width,
+        left:   box.finalPosition.x,
+        top:    box.finalPosition.z,
+        width:  box.size.width,
         height: box.size.depth
       })
     },
     left: {
-      arrow: "→",
-      title: "Left View - 좌측면에서 본 적재 높이 (Depth x Height)",
-      hint: "컨테이너 왼쪽 면에서 오른쪽 방향으로 바라보는 시점",
-      width: snapshot => snapshot.depth,
-      height: snapshot => snapshot.height,
-      depth: (box, snapshot) => snapshot.width - box.finalPosition.x,
+      width:   snapshot => snapshot.depth,
+      height:  snapshot => snapshot.height,
+      depth:   (box, snapshot) => snapshot.width - box.finalPosition.x,
       project: (box, snapshot) => ({
-        left: box.finalPosition.z,
-        top: snapshot.height - box.finalPosition.y - box.size.height,
-        width: box.size.depth,
+        left:   box.finalPosition.z,
+        top:    snapshot.height - box.finalPosition.y - box.size.height,
+        width:  box.size.depth,
         height: box.size.height
       })
     },
     right: {
-      arrow: "←",
-      title: "Right View - 우측면에서 본 적재 높이 (Depth x Height)",
-      hint: "컨테이너 오른쪽 면에서 왼쪽 방향으로 바라보는 시점",
-      width: snapshot => snapshot.depth,
-      height: snapshot => snapshot.height,
-      depth: box => box.finalPosition.x + box.size.width,
+      width:   snapshot => snapshot.depth,
+      height:  snapshot => snapshot.height,
+      depth:   box => box.finalPosition.x + box.size.width,
       project: (box, snapshot) => ({
-        left: snapshot.depth - box.finalPosition.z - box.size.depth,
-        top: snapshot.height - box.finalPosition.y - box.size.height,
-        width: box.size.depth,
+        left:   snapshot.depth - box.finalPosition.z - box.size.depth,
+        top:    snapshot.height - box.finalPosition.y - box.size.height,
+        width:  box.size.depth,
         height: box.size.height
       })
     }
   };
+
   let socket = null;
   let connected = false;
 
@@ -507,12 +559,15 @@
   }
 
   function stompFrame(command, headers = {}, body = "") {
-    const headerLines = Object.entries(headers).map(([key, value]) => `${key}:${value}`).join("\n");
+    const headerLines = Object.entries(headers)
+            .map(([k, v]) => `${k}:${v}`).join("\n");
     return `${command}\n${headerLines}\n\n${body}\u0000`;
   }
 
   function parseFrames(data) {
-    return data.split("\u0000").filter(frame => frame.trim().length > 0).map(parseFrame);
+    return data.split("\u0000")
+            .filter(f => f.trim().length > 0)
+            .map(parseFrame);
   }
 
   function parseFrame(raw) {
@@ -522,20 +577,18 @@
     const headers = {};
     for (const line of lines) {
       const index = line.indexOf(":");
-      if (index > -1) {
-        headers[line.slice(0, index)] = line.slice(index + 1);
-      }
+      if (index > -1) headers[line.slice(0, index)] = line.slice(index + 1);
     }
     return { command, headers, body: bodyParts.join("\n\n") };
   }
 
   function setConnected(value) {
     connected = value;
-    statusEl.textContent = value ? "CONNECTED" : "DISCONNECTED";
-    statusEl.className = value ? "status connected" : "status";
-    connectButton.disabled = value;
-    startButton.disabled = !value;
-    resetButton.disabled = !value;
+    statusEl.textContent      = value ? "CONNECTED" : "DISCONNECTED";
+    statusEl.className        = value ? "status connected" : "status";
+    connectButton.disabled    = value;
+    startButton.disabled      = !value;
+    resetButton.disabled      = !value;
     disconnectButton.disabled = !value;
   }
 
@@ -572,11 +625,9 @@
           log("Subscribed to /topic/warehouse");
           continue;
         }
-
         if (frame.command === "MESSAGE" && frame.body) {
           handleWarehouseEvent(JSON.parse(frame.body));
         }
-
         if (frame.command === "ERROR") {
           log("STOMP ERROR", frame.body || frame.headers);
         }
@@ -590,44 +641,158 @@
   }
 
   function send(destination, body = "") {
-    if (!socket || !connected) {
-      return;
-    }
+    if (!socket || !connected) return;
     socket.send(stompFrame("SEND", {
       destination,
       "content-type": "application/json"
     }, body));
   }
 
+  // ════════════════════════════════════════════════════════════════════════════
+  // 휴머노이드 적재 명령 프롬프트 (HUMANOID STACKING RULE)
+  // ────────────────────────────────────────────────────────────────────────────
+  // 로봇 동작 순서: ① 내려놓기 → ② 앞으로 밀기(z→0) → ③ 왼쪽으로 밀기(x→0)
+  //
+  // [레이어 분리]
+  //   - 1층(y=0)  : heavy → medium 순으로 먼저 배치
+  //   - 2층(y=1층최대높이) : light 박스 배치
+  //
+  // [각 레이어 내 채우기 순서]
+  //   z=containerDepth(안쪽)부터 행(row)을 시작, 행이 꽉 차면 z -= 해당 행의 최대 depth
+  //   각 행 안에서 x=0(왼쪽)부터 오른쪽으로 채움
+  //   → 결과: 큰/무거운 박스가 안쪽-왼쪽에, 작은/가벼운 박스가 앞쪽에 배치됨
+  //   → 로봇이 앞쪽 공간에서 작업하기 용이
+  //
+  // [정렬 기준]
+  //   동일 레이어 내: depth 내림차순(행 효율 최대화) → width 내림차순
+  // ════════════════════════════════════════════════════════════════════════════
+
+  /**
+   * 한 레이어(1층 또는 2층)의 박스 목록을 받아
+   * 안쪽(z=containerD)부터 앞으로(z→0) 채우는 좌표를 계산해 반환한다.
+   * 각 행 내에서는 x=0(왼쪽)부터 오른쪽으로 채운다.
+   *
+   * @param {Array}  boxes       - { id, size, ... } 배열 (이미 정렬된 상태)
+   * @param {number} baseY       - 이 레이어의 y 시작값
+   * @param {number} containerW  - 컨테이너 너비(x 방향)
+   * @param {number} containerD  - 컨테이너 깊이(z 방향)
+   * @returns {Array} { id, desiredX, desiredY, desiredZ } 배열
+   */
+  function packLayer(boxes, baseY, containerW, containerD) {
+    const result = [];
+    // 안쪽(z 큰 값)부터 시작 — 첫 행의 z 뒷면은 containerD
+    // 실제 박스 z 좌표 = rowBackZ - box.size.depth
+    let rowBackZ    = containerD; // 현재 행의 뒷면 z 좌표
+    let rowMaxDepth = 0;          // 이 행에서 가장 깊은 박스의 depth
+    let curX        = 0;          // 현재 행의 x 커서
+
+    for (const b of boxes) {
+      // 이 박스를 현재 행에 넣으면 컨테이너 너비를 초과하는지 확인
+      if (curX + b.size.width > containerW) {
+        // 다음 행으로 이동 (앞쪽으로)
+        rowBackZ   -= rowMaxDepth;
+        rowMaxDepth = 0;
+        curX        = 0;
+      }
+
+      // 앞면(z=0)을 벗어나면 배치 불가
+      const boxZ = rowBackZ - b.size.depth;
+      if (boxZ < 0) {
+        log(`⚠️ ${b.id}: 컨테이너 깊이 초과 — 배치 생략`);
+        continue;
+      }
+
+      result.push({
+        id:       b.id,
+        desiredX: curX,
+        desiredY: baseY,
+        desiredZ: boxZ
+      });
+
+      curX        += b.size.width;
+      rowMaxDepth  = Math.max(rowMaxDepth, b.size.depth);
+    }
+
+    return result;
+  }
+
   function scenarioPayload() {
-    const boxes = [...boxRowsEl.querySelectorAll("tr")].map(row => {
-      const selectedType = boxTypes[row.querySelector("[data-field='boxType']").value];
+    const CONTAINER = { width: 700, height: 800, depth: 500 };
+
+    // ── 1) 테이블에서 박스 데이터 읽기 ──────────────────────────────────────
+    const rawBoxes = [...boxRowsEl.querySelectorAll("tr")].map(row => {
+      const typeKey      = row.querySelector("[data-field='boxType']").value;
+      const selectedType = boxTypes[typeKey];
       return {
-        id: row.querySelector("[data-field='id']").value,
+        id:          row.querySelector("[data-field='id']").value,
+        typeKey,
         size: {
-          width: selectedType.width,
+          width:  selectedType.width,
           height: selectedType.height,
-          depth: selectedType.depth
+          depth:  selectedType.depth
         },
-        desiredPosition: {
-          x: Number(row.querySelector("[data-field='x']").value),
-          y: Number(row.querySelector("[data-field='y']").value),
-          z: Number(row.querySelector("[data-field='z']").value)
-        },
-        conveyor: "LONG",
-        destination: row.querySelector("[data-field='destination']").value,
+        volume:      selectedType.width * selectedType.depth * selectedType.height,
+        weightGrade: selectedType.weightGrade,
+        conveyor:    "LONG",
+        destination: row.querySelector("[data-field='destination']").value
+      };
+    });
+
+    // ── 2) 레이어 분리 + 레이어 내 정렬 ────────────────────────────────────
+    // 각 레이어 안에서: depth 내림차순 → width 내림차순 (행 효율 최대화)
+    // weightOrder 비교는 이미 filter로 분리했으므로 제거
+    const bySize = (a, b) => {
+      if (b.size.depth !== a.size.depth) return b.size.depth - a.size.depth;
+      return b.size.width - a.size.width;
+    };
+
+    // 1층: heavy 먼저, 그 다음 medium — 각 그룹 내에서 크기 내림차순
+    const sorted1 = [
+      ...rawBoxes.filter(b => b.weightGrade === "heavy").sort(bySize),
+      ...rawBoxes.filter(b => b.weightGrade === "medium").sort(bySize)
+    ];
+    // 2층: light — 크기 내림차순
+    const sorted2 = rawBoxes.filter(b => b.weightGrade === "light").sort(bySize);
+
+    // ── 3) 1층 최대 높이 계산 (2층 baseY) ───────────────────────────────────
+    const floor1MaxH  = sorted1.reduce((m, b) => Math.max(m, b.size.height), 0);
+    const floor2BaseY = floor1MaxH;
+
+    // ── 4) 좌표 계산 (안쪽→앞쪽) ────────────────────────────────────────────
+    const coords1 = packLayer(sorted1, 0,           CONTAINER.width, CONTAINER.depth);
+    const coords2 = packLayer(sorted2, floor2BaseY, CONTAINER.width, CONTAINER.depth);
+
+    const coordMap = Object.fromEntries(
+            [...coords1, ...coords2].map(c => [c.id, c])
+    );
+
+    // ── 5) 최종 배열: 반드시 heavy → medium → light 순서로 전송 ─────────────
+    // 서버는 배열 순서대로 처리하므로 이 순서가 실제 배치 순서를 결정함
+    const orderedBoxes = [...sorted1, ...sorted2];
+    const boxes = orderedBoxes.map(b => {
+      const pos = coordMap[b.id] ?? { desiredX: 0, desiredY: 0, desiredZ: 0 };
+      return {
+        id:   b.id,
+        size: b.size,
+        desiredPosition: { x: pos.desiredX, y: pos.desiredY, z: pos.desiredZ },
+        conveyor:    b.conveyor,
+        destination: b.destination,
         travelMillis: conveyorTravelMillis
       };
     });
 
-    return JSON.stringify({
-      container: {
-        width: 700,
-        height: 800,
-        depth: 500
-      },
-      boxes
-    });
+    // ── 7) 적재 계획 로그 출력 ───────────────────────────────────────────────
+    log("🤖 휴머노이드 적재 계획",
+            boxes.map((b, i) => {
+              const p = b.desiredPosition;
+              const grade = rawBoxes.find(r => r.id === b.id)?.weightGrade ?? "";
+              const floor = p.y === 0 ? "1층" : "2층";
+              const side  = p.z >= 250 ? "안쪽" : "앞쪽";
+              return `  ${i+1}. ${b.id} [${floor}·${side}] (${weightLabels[grade]}) → x:${p.x}, y:${p.y}, z:${p.z}`;
+            }).join("\n")
+    );
+
+    return JSON.stringify({ container: CONTAINER, boxes });
   }
 
   function addBoxRow(box) {
@@ -635,12 +800,14 @@
     const boxType = box.boxType || "TYPE_1";
     const selectedType = boxTypes[boxType];
     const typeOptions = Object.entries(boxTypes)
-      .map(([value, type]) => `<option value="${value}" ${value === boxType ? "selected" : ""}>${type.label}</option>`)
-      .join("");
+            .map(([value, type]) =>
+                    `<option value="${value}" ${value === boxType ? "selected" : ""}>${type.label}</option>`)
+            .join("");
     row.innerHTML = `
       <td><input data-field="id" value="${box.id}" maxlength="8"></td>
       <td><select data-field="boxType">${typeOptions}</select></td>
       <td data-field="sizeText">${formatBoxTypeSize(selectedType)}</td>
+      <td data-field="weightBadge">${weightBadgeHtml(selectedType.weightGrade)}</td>
       <td><input data-field="x" type="number" min="0" value="${box.x}"></td>
       <td><input data-field="y" type="number" min="0" value="${box.y}"></td>
       <td><input data-field="z" type="number" min="0" value="${box.z}"></td>
@@ -654,7 +821,9 @@
       <td><button type="button" data-remove>Remove</button></td>
     `;
     row.querySelector("[data-field='boxType']").addEventListener("change", event => {
-      row.querySelector("[data-field='sizeText']").textContent = formatBoxTypeSize(boxTypes[event.target.value]);
+      const t = boxTypes[event.target.value];
+      row.querySelector("[data-field='sizeText']").textContent = formatBoxTypeSize(t);
+      row.querySelector("[data-field='weightBadge']").innerHTML = weightBadgeHtml(t.weightGrade);
     });
     row.querySelector("[data-remove]").addEventListener("click", () => row.remove());
     boxRowsEl.appendChild(row);
@@ -664,42 +833,44 @@
     return `${type.width} x ${type.depth} x ${type.height}mm`;
   }
 
+  function weightBadgeHtml(grade) {
+    return `<span class="weight-badge ${grade}">${weightLabels[grade]}</span>`;
+  }
+
   function loadDefaultRows() {
     boxRowsEl.innerHTML = "";
-    addBoxRow({ id: "A", boxType: "TYPE_1", x: 0, y: 0, z: 0, destination: "개봉1동" });
-    addBoxRow({ id: "B", boxType: "TOTE", x: 0, y: 45, z: 0, destination: "고척1동" });
+    addBoxRow({ id: "A", boxType: "TYPE_1", x: 0, y: 0,  z: 0, destination: "개봉1동" });
+    addBoxRow({ id: "B", boxType: "TOTE",   x: 0, y: 45, z: 0, destination: "고척1동" });
     addBoxRow({ id: "C", boxType: "TYPE_2", x: 110, y: 0, z: 0, destination: "구로1동" });
   }
 
   function handleWarehouseEvent(event) {
-    log(`${event.type}: ${event.message}`, event.placedBox || event.box || event.container);
+    log(`${event.type}: ${event.message}`,
+            event.placedBox || event.box || event.container);
 
     if (event.type === "SCENARIO_STARTED" || event.type === "RESET") {
       clearMovingBoxes();
     }
-
     if (event.type === "BOX_DISPATCHED") {
       animateConveyor(event.box);
     }
-
     if (event.container) {
       renderContainer(event.container);
     }
   }
 
   function clearMovingBoxes() {
-    document.querySelectorAll(".moving-box").forEach(box => box.remove());
+    document.querySelectorAll(".moving-box").forEach(b => b.remove());
   }
 
   function animateConveyor(boxPlan) {
-    const belt = longBelt;
     const box = document.createElement("div");
     box.className = "moving-box";
     box.textContent = boxPlan.id;
     box.style.background = colorFor(boxPlan.id);
-    belt.appendChild(box);
+    longBelt.appendChild(box);
 
-    const distance = belt.clientWidth - box.clientWidth - 24;
+    const distance = longBelt.clientWidth - box.clientWidth - 24;
     box.style.display = "flex";
     box.style.transitionDuration = "0ms";
     box.style.transform = "translateX(0)";
@@ -712,8 +883,29 @@
     });
   }
 
+  function updateVolumeBar(snapshot) {
+    const containerVolume = snapshot.width * snapshot.height * snapshot.depth;
+    const usedVolume = snapshot.placedBoxes.reduce((sum, box) => {
+      return sum + box.size.width * box.size.height * box.size.depth;
+    }, 0);
+    const ratio = usedVolume / containerVolume * 100;
+
+    volumeBarWrap.style.display = "block";
+    volumeBarLabel.textContent  = `점유율 ${ratio.toFixed(1)}%`;
+    volumeBarDetail.textContent =
+            `${usedVolume.toLocaleString()} mm³ / ${containerVolume.toLocaleString()} mm³`;
+
+    volumeBarFill.style.width = `${ratio}%`;
+    volumeBarFill.classList.remove("high", "full");
+    if      (ratio >= 90) volumeBarFill.classList.add("full");
+    else if (ratio >= 70) volumeBarFill.classList.add("high");
+  }
+
   function renderContainer(snapshot) {
-    legendEl.textContent = `Container ${snapshot.width}W x ${snapshot.height}H x ${snapshot.depth}D`;
+    legendEl.textContent =
+            `Container ${snapshot.width}W × ${snapshot.height}H × ${snapshot.depth}D`;
+
+    updateVolumeBar(snapshot);
 
     viewPanels.forEach(panel => {
       renderViewPanel(panel, snapshot, panel.dataset.viewPanel);
@@ -721,8 +913,8 @@
   }
 
   function renderViewPanel(panel, snapshot, viewName) {
-    const view = viewConfigs[viewName];
-    const viewWidth = view.width(snapshot);
+    const view       = viewConfigs[viewName];
+    const viewWidth  = view.width(snapshot);
     const viewHeight = view.height(snapshot);
 
     panel.innerHTML = "";
@@ -732,15 +924,16 @@
     for (const placedBox of snapshot.placedBoxes) {
       const projected = view.project(placedBox, snapshot);
       const box = document.createElement("div");
-      box.className = `view-box layer-one ${viewName === "top" && placedBox.layer > 1 ? "top-layer" : ""}`;
-      box.textContent = `${placedBox.id} ${placedBox.layer}F`;
-      box.title = positionText(placedBox);
+      box.className =
+              `view-box layer-one ${viewName === "top" && placedBox.layer > 1 ? "top-layer" : ""}`;
+      box.textContent   = `${placedBox.id} ${placedBox.layer}F`;
+      box.title         = positionText(placedBox);
       box.style.background = colorFor(placedBox.id);
-      box.style.left = `${projected.left / viewWidth * 100}%`;
-      box.style.top = `${projected.top / viewHeight * 100}%`;
-      box.style.width = `${projected.width / viewWidth * 100}%`;
-      box.style.height = `${projected.height / viewHeight * 100}%`;
-      box.style.zIndex = view.depth(placedBox, snapshot);
+      box.style.left    = `${projected.left   / viewWidth  * 100}%`;
+      box.style.top     = `${projected.top    / viewHeight * 100}%`;
+      box.style.width   = `${projected.width  / viewWidth  * 100}%`;
+      box.style.height  = `${projected.height / viewHeight * 100}%`;
+      box.style.zIndex  = view.depth(placedBox, snapshot);
       panel.appendChild(box);
     }
   }
@@ -757,16 +950,16 @@
   }
 
   connectButton.addEventListener("click", connect);
-  startButton.addEventListener("click", () => send("/app/warehouse.start", scenarioPayload()));
-  resetButton.addEventListener("click", () => send("/app/warehouse.reset", "{}"));
+  startButton.addEventListener("click",
+          () => send("/app/warehouse.start", scenarioPayload()));
+  resetButton.addEventListener("click",
+          () => send("/app/warehouse.reset", "{}"));
   disconnectButton.addEventListener("click", () => socket?.close());
   clearButton.addEventListener("click", () => logEl.textContent = "");
   addBoxButton.addEventListener("click", () => addBoxRow({
     id: String.fromCharCode(65 + boxRowsEl.children.length),
     boxType: "TYPE_1",
-    x: 0,
-    y: 0,
-    z: 0,
+    x: 0, y: 0, z: 0,
     destination: "구로1동"
   }));
   defaultButton.addEventListener("click", loadDefaultRows);
