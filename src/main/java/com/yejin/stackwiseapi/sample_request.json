@@ -1,0 +1,49 @@
+
+{
+  "schema": "mca.algorithm.scenario.v1",
+  "scenarioId": "SCENARIO_20260525_001",
+  "batchId": "BATCH_20260525_001",
+  "container": {
+    "origin": "left-bottom-inner",
+    "sizeM": {
+      "w": 1.2,
+      "h": 1.6,
+      "d": 1.0
+    }
+  },
+  "boxes": [
+    {
+      "boxId": "BOX_001",
+      "sourceOrderId": "ORDER_001",
+      "productId": "P001",
+      "productName": "상품A",
+      "algorithmBoxType": "HEAVY",
+      "sizeM": {
+        "w": 0.4,
+        "h": 0.3,
+        "d": 0.5
+      },
+      "destination": {
+        "zoneId": "ZONE_A",
+        "label": "구로1동"
+      }
+    },
+    {
+      "boxId": "BOX_002",
+      "sourceOrderId": "ORDER_002",
+      "productId": "P002",
+      "productName": "상품B",
+      "algorithmBoxType": "LIGHT",
+      "sizeM": {
+        "w": 0.3,
+        "h": 0.2,
+        "d": 0.3
+      },
+      "destination": {
+        "zoneId": "ZONE_B",
+        "label": "고척1동"
+      }
+    }
+  ]
+}
+``

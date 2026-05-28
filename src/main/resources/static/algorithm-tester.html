@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+><html lang="ko">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algorithm REST Tester</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f8fb;
+      color: #222;
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    h1 {
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+    p.desc {
+      margin-top: 0;
+      color: #555;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      padding: 20px;
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 420px;
+      resize: vertical;
+      border: 1px solid #d9e0ea;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      background: #fafcff;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      background: #2563eb;
+      color: white;
+    }
+    button.secondary {
+      background: #eef2ff;
+      color: #1d4ed8;
+    }
+    button.gray {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .status {
+      margin: 14px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .status.error {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    pre {
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px;
+      border-radius: 12px;
+      overflow: auto;
+      min-height: 240px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .summary .item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .summary .label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .summary .value {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .placements {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .placement {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fafafa;
+    }
+    .placement strong {
+      display: inline-block;
+      min-width: 80px;
+    }
+    .viz-title {
+      margin: 20px 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .viz-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .canvas-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 8px;
+      background: white;
+      border: 1px solid #dbeafe;
+      display: block;
+    }
+    .muted {
+      color: #64748b;
+      font-size: 13px;
+    }
+    @media (max-width: 980px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      textarea {
+        min-height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Algorithm REST Tester</h1>
+    <p class="desc">Spring Boot 알고리즘 API를 프론트에서 바로 테스트하고, 응답/배치 결과를 시각화하는 간단한 페이지</p>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <div class="card">
+        <h2>Request JSON</h2>
+        <textarea id="requestJson"></textarea>
+
+        <div class="toolbar">
+          <button class="secondary" id="loadSuccessBtn">샘플: Success(3박스)</button>
+          <button class="secondary" id="loadNoSpaceBtn">샘플: NO_SPACE</button>
+          <button class="secondary" id="loadPerfBtn">샘플: 15박스</button>
+          <button class="gray" id="formatBtn">JSON 정렬</button>
+          <button id="sendBtn">API 호출</button>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="card">
+        <h2>Response</h2>
+        <div id="statusBox" class="status">아직 요청 전</div>
+
+        <div class="summary">
+          <div class="item">
+            <div class="label">Success</div>
+            <div class="value" id="successValue">-</div>
+          </div>
+          <div class="item">
+            <div class="label">Placements</div>
+            <div class="value" id="placementCount">-</div>
+          </div>
+          <div class="item">
+            <div class="label">Scenario ID</div>
+            <div class="value" id="scenarioValue" style="font-size:14px;">-</div>
+          </div>
+          <div class="item">
+            <div class="label">Batch ID</div>
+            <div class="value" id="batchValue" style="font-size:14px;">-</div>
+          </div>
+        </div>
+
+        <pre id="responseJson">{}</pre>
+
+        <div class="viz-title">Placements</div>
+        <div class="muted">2D Top View(x-z)와 Front View(x-y) 기준으로 간단 시각화</div>
+
+        <div class="viz-wrap">
+          <div class="canvas-box">
+            <div class="muted" style="margin-bottom:8px;">Top View (x-z)</div>
+            <canvas id="topView" width="520" height="320"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="muted" style="margin-bottom:8px;">Front View (x-y)</div>
+            <canvas id="frontView" width="520" height="320"></canvas>
+          </div>
+        </div>
+
+        <div class="placements" id="placementsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:18100/api/v1/algorithm/scenario";
+
+    const requestJsonEl = document.getElementById("requestJson");
+    const responseJsonEl = document.getElementById("responseJson");
+    const statusBox = document.getElementById("statusBox");
+    const successValue = document.getElementById("successValue");
+    const placementCount = document.getElementById("placementCount");
+    const scenarioValue = document.getElementById("scenarioValue");
+    const batchValue = document.getElementById("batchValue");
+    const placementsList = document.getElementById("placementsList");
+
+    const topCanvas = document.getElementById("topView");
+    const frontCanvas = document.getElementById("frontView");
+
+    const sampleSuccess = {
+      schema: "mca.algorithm.scenario.v1",
+      scenarioId: "SCENARIO_MULTI_001",
+      batchId: "BATCH_MULTI_001",
+      container: {
+        origin: "left-bottom-inner",
+        sizeM: { w: 1.2, h: 1.6, d: 1.0 }
+      },
+      boxes: [
+        {
+          boxId: "BOX_001",
+          sourceOrderId: "ORDER_001",
+          productId: "P001",
+          productName: "상품A",
+          algorithmBoxType: "HEAVY",
+          sizeM: { w: 0.4, h: 0.3, d: 0.5 },
+          destination: { zoneId: "ZONE_A", label: "구로1동" }
+        },
+        {
+          boxId: "BOX_002",
+          sourceOrderId: "ORDER_002",
+          productId: "P002",
+          productName: "상품B",
+          algorithmBoxType: "MEDIUM",
+          sizeM: { w: 0.3, h: 0.25, d: 0.3 },
+          destination: { zoneId: "ZONE_B", label: "고척1동" }
+        },
+        {
+          boxId: "BOX_003",
+          sourceOrderId: "ORDER_003",
+          productId: "P003",
+          productName: "상품C",
+          algorithmBoxType: "LIGHT",
+          sizeM: { w: 0.2, h: 0.2, d: 0.2 },
+          destination: { zoneId: "ZONE_C", label: "개봉1동" }
+        }
+      ]
+    };
+
+    const sampleNoSpace = {
+      schema: "mca.algorithm.scenario.v1",
+      scenarioId: "SCENARIO_NOSPACE_001",
+      batchId: "BATCH_NOSPACE_001",
+      container: {
+        origin: "left-bottom-inner",
+        sizeM: { w: 0.6, h: 0.6, d: 0.6 }
+      },
+      boxes: [
+        {
+          boxId: "BOX_A",
+          sourceOrderId: "ORDER_A",
+          productId: "P_A",
+          productName: "박스A",
+          algorithmBoxType: "HEAVY",
+          sizeM: { w: 0.6, h: 0.6, d: 0.6 },
+          destination: { zoneId: "ZONE_A", label: "구로1동" }
+        },
+        {
+          boxId: "BOX_B",
+          sourceOrderId: "ORDER_B",
+          productId: "P_B",
+          productName: "박스B",
+          algorithmBoxType: "HEAVY",
+          sizeM: { w: 0.6, h: 0.6, d: 0.6 },
+          destination: { zoneId: "ZONE_B", label: "고척1동" }
+        }
+      ]
+    };
+
+    const samplePerf15 = {
+      schema: "mca.algorithm.scenario.v1",
+      scenarioId: "SCENARIO_PERF_015",
+      batchId: "BATCH_PERF_015",
+      container: {
+        origin: "left-bottom-inner",
+        sizeM: { w: 1.8, h: 1.8, d: 1.4 }
+      },
+      boxes: [
+        { boxId: "BOX_001", sourceOrderId: "ORDER_001", productId: "P001", productName: "상품1", algorithmBoxType: "HEAVY", sizeM: { w: 0.4, h: 0.3, d: 0.5 }, destination: { zoneId: "ZONE_A", label: "구로1동" } },
+        { boxId: "BOX_002", sourceOrderId: "ORDER_002", productId: "P002", productName: "상품2", algorithmBoxType: "MEDIUM", sizeM: { w: 0.3, h: 0.25, d: 0.3 }, destination: { zoneId: "ZONE_B", label: "고척1동" } },
+        { boxId: "BOX_003", sourceOrderId: "ORDER_003", productId: "P003", productName: "상품3", algorithmBoxType: "LIGHT", sizeM: { w: 0.2, h: 0.2, d: 0.2 }, destination: { zoneId: "ZONE_C", label: "개봉1동" } },
+        { boxId: "BOX_004", sourceOrderId: "ORDER_004", productId: "P004", productName: "상품4", algorithmBoxType: "HEAVY", sizeM: { w: 0.35, h: 0.3, d: 0.45 }, destination: { zoneId: "ZONE_A", label: "구로1동" } },
+        { boxId: "BOX_005", sourceOrderId: "ORDER_005", productId: "P005", productName: "상품5", algorithmBoxType: "MEDIUM", sizeM: { w: 0.25, h: 0.2, d: 0.35 }, destination: { zoneId: "ZONE_B", label: "고척1동" } },
+        { boxId: "BOX_006", sourceOrderId: "ORDER_006", productId: "P006", productName: "상품6", algorithmBoxType: "LIGHT", sizeM: { w: 0.18, h: 0.18, d: 0.2 }, destination: { zoneId: "ZONE_C", label: "개봉1동" } },
+        { boxId: "BOX_007", sourceOrderId: "ORDER_007", productId: "P007", productName: "상품7", algorithmBoxType: "HEAVY", sizeM: { w: 0.38, h: 0.28, d: 0.42 }, destination: { zoneId: "ZONE_A", label: "구로1동" } },
+        { boxId: "BOX_008", sourceOrderId: "ORDER_008", productId: "P008", productName: "상품8", algorithmBoxType: "MEDIUM", sizeM: { w: 0.28, h: 0.22, d: 0.3 }, destination: { zoneId: "ZONE_B", label: "고척1동" } },
+        { boxId: "BOX_009", sourceOrderId: "ORDER_009", productId: "P009", productName: "상품9", algorithmBoxType: "LIGHT", sizeM: { w: 0.2, h: 0.15, d: 0.18 }, destination: { zoneId: "ZONE_C", label: "개봉1동" } },
+        { boxId: "BOX_010", sourceOrderId: "ORDER_010", productId: "P010", productName: "상품10", algorithmBoxType: "HEAVY", sizeM: { w: 0.36, h: 0.3, d: 0.4 }, destination: { zoneId: "ZONE_A", label: "구로1동" } },
+        { boxId: "BOX_011", sourceOrderId: "ORDER_011", productId: "P011", productName: "상품11", algorithmBoxType: "MEDIUM", sizeM: { w: 0.26, h: 0.2, d: 0.28 }, destination: { zoneId: "ZONE_B", label: "고척1동" } },
+        { boxId: "BOX_012", sourceOrderId: "ORDER_012", productId: "P012", productName: "상품12", algorithmBoxType: "LIGHT", sizeM: { w: 0.16, h: 0.16, d: 0.16 }, destination: { zoneId: "ZONE_C", label: "개봉1동" } },
+        { boxId: "BOX_013", sourceOrderId: "ORDER_013", productId: "P013", productName: "상품13", algorithmBoxType: "HEAVY", sizeM: { w: 0.34, h: 0.28, d: 0.38 }, destination: { zoneId: "ZONE_A", label: "구로1동" } },
+        { boxId: "BOX_014", sourceOrderId: "ORDER_014", productId: "P014", productName: "상품14", algorithmBoxType: "MEDIUM", sizeM: { w: 0.24, h: 0.2, d: 0.26 }, destination: { zoneId: "ZONE_B", label: "고척1동" } },
+        { boxId: "BOX_015", sourceOrderId: "ORDER_015", productId: "P015", productName: "상품15", algorithmBoxType: "LIGHT", sizeM: { w: 0.15, h: 0.15, d: 0.15 }, destination: { zoneId: "ZONE_C", label: "개봉1동" } }
+      ]
+    };
+
+    function loadSample(obj) {
+      requestJsonEl.value = JSON.stringify(obj, null, 2);
+    }
+
+    function formatRequest() {
+      try {
+        requestJsonEl.value = JSON.stringify(JSON.parse(requestJsonEl.value), null, 2);
+      } catch (e) {
+        alert("JSON 형식이 올바르지 않습니다.");
+      }
+    }
+
+    function randomColor(index) {
+      const palette = [
+        "#60a5fa", "#34d399", "#f59e0b", "#f472b6", "#a78bfa",
+        "#fb7185", "#22c55e", "#06b6d4", "#84cc16", "#f97316",
+        "#e879f9", "#14b8a6", "#ef4444", "#8b5cf6", "#3b82f6"
+      ];
+      return palette[index % palette.length];
+    }
+
+    async function callApi() {
+      let requestBody;
+      try {
+        requestBody = JSON.parse(requestJsonEl.value);
+      } catch (e) {
+        statusBox.className = "status error";
+        statusBox.textContent = "요청 JSON 파싱 실패";
+        return;
+      }
+
+      statusBox.className = "status";
+      statusBox.textContent = "요청 중...";
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(requestBody)
+        });
+
+        const result = await response.json();
+
+        responseJsonEl.textContent = JSON.stringify(result, null, 2);
+
+        const ok = response.ok;
+        statusBox.className = ok ? "status" : "status error";
+        statusBox.textContent = `HTTP ${response.status} ${response.statusText}`;
+
+        successValue.textContent = String(result.success);
+        placementCount.textContent = String(result.placements ? result.placements.length : 0);
+        scenarioValue.textContent = result.scenarioId ?? "-";
+        batchValue.textContent = result.batchId ?? "-";
+
+        renderPlacements(result.placements || [], requestBody.boxes || [], requestBody.container?.sizeM);
+      } catch (e) {
+        statusBox.className = "status error";
+        statusBox.textContent = "네트워크 오류 / 서버 미기동";
+        responseJsonEl.textContent = JSON.stringify({ error: e.message }, null, 2);
+        renderPlacements([], [], null);
+      }
+    }
+
+    function renderPlacements(placements, boxes, containerSize) {
+      placementsList.innerHTML = "";
+
+      const placementById = new Map(placements.map(p => [p.boxId, p]));
+      const boxById = new Map(boxes.map(b => [b.boxId, b]));
+
+      placements.forEach((p, idx) => {
+        const box = boxById.get(p.boxId);
+        const div = document.createElement("div");
+        div.className = "placement";
+        div.innerHTML = `
+          <div><strong>${p.boxId}</strong> sequence=${p.sequence}</div>
+          <div>position = (${p.position.x}, ${p.position.y}, ${p.position.z})</div>
+          <div>rotation = (${p.rotation.roll}, ${p.rotation.pitch}, ${p.rotation.yaw})</div>
+          <div class="muted">size = ${
+            box ? `${box.sizeM.w} x ${box.sizeM.h} x ${box.sizeM.d}` : "-"
+          }</div>
+        `;
+        placementsList.appendChild(div);
+      });
+
+      drawTopView(placements, boxById, containerSize);
+      drawFrontView(placements, boxById, containerSize);
+    }
+
+    function drawTopView(placements, boxById, containerSize) {
+      const ctx = topCanvas.getContext("2d");
+      ctx.clearRect(0, 0, topCanvas.width, topCanvas.height);
+
+      if (!containerSize) {
+        drawEmpty(ctx, topCanvas, "container 정보 없음");
+        return;
+      }
+
+      const pad = 20;
+      const drawW = topCanvas.width - pad * 2;
+      const drawH = topCanvas.height - pad * 2;
+
+      // x-z top view
+      const scaleX = drawW / containerSize.w;
+      const scaleZ = drawH / containerSize.d;
+
+      // container border
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(pad, pad, containerSize.w * scaleX, containerSize.d * scaleZ);
+
+      placements.forEach((p, idx) => {
+        const box = boxById.get(p.boxId);
+        if (!box) return;
+
+        const x = pad + p.position.x * scaleX;
+        const z = pad + p.position.z * scaleZ;
+        const w = box.sizeM.w * scaleX;
+        const d = box.sizeM.d * scaleZ;
+
+        ctx.fillStyle = randomColor(idx) + "CC";
+        ctx.fillRect(x, z, w, d);
+        ctx.strokeStyle = "#0f172a";
+        ctx.strokeRect(x, z, w, d);
+
+        ctx.fillStyle = "#111827";
+        ctx.font = "12px Arial";
+        ctx.fillText(p.boxId, x + 4, z + 14);
+      });
+    }
+
+    function drawFrontView(placements, boxById, containerSize) {
+      const ctx = frontCanvas.getContext("2d");
+      ctx.clearRect(0, 0, frontCanvas.width, frontCanvas.height);
+
+      if (!containerSize) {
+        drawEmpty(ctx, frontCanvas, "container 정보 없음");
+        return;
+      }
+
+      const pad = 20;
+      const drawW = frontCanvas.width - pad * 2;
+      const drawH = frontCanvas.height - pad * 2;
+
+      // x-y front view (y는 아래가 0이 되게)
+      const scaleX = drawW / containerSize.w;
+      const scaleY = drawH / containerSize.h;
+
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(pad, pad, containerSize.w * scaleX, containerSize.h * scaleY);
+
+      placements.forEach((p, idx) => {
+        const box = boxById.get(p.boxId);
+        if (!box) return;
+
+        const x = pad + p.position.x * scaleX;
+        const y = pad + (containerSize.h - (p.position.y + box.sizeM.h)) * scaleY;
+        const w = box.sizeM.w * scaleX;
+        const h = box.sizeM.h * scaleY;
+
+        ctx.fillStyle = randomColor(idx) + "CC";
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = "#0f172a";
+        ctx.strokeRect(x, y, w, h);
+
+        ctx.fillStyle = "#111827";
+        ctx.font = "12px Arial";
+        ctx.fillText(p.boxId, x + 4, y + 14);
+      });
+    }
+
+    function drawEmpty(ctx, canvas, text) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "14px Arial";
+      ctx.fillText(text, 20, 30);
+    }
+
+    document.getElementById("loadSuccessBtn").addEventListener("click", () => loadSample(sampleSuccess));
+    document.getElementById("loadNoSpaceBtn").addEventListener("click", () => loadSample(sampleNoSpace));
+    document.getElementById("loadPerfBtn").addEventListener("click", () => loadSample(samplePerf15));
+    document.getElementById("formatBtn").addEventListener("click", formatRequest);
+    document.getElementById("sendBtn").addEventListener("click", callApi);
+
+    loadSample(sampleSuccess);
+  </script>
+</body>
+</html>

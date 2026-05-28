@@ -1,8 +1,8 @@
 package com.yejin.stackwiseapi.api.rest;
 
-import com.yejin.stackwiseapi.api.rest.dto.RestEchoRequest;
-import com.yejin.stackwiseapi.api.rest.dto.RestEchoResponse;
-import com.yejin.stackwiseapi.api.rest.dto.RestHelloResponse;
+import com.yejin.stackwiseapi.api.rest.algorithm.dto.RestEchoRequest;
+import com.yejin.stackwiseapi.api.rest.algorithm.dto.RestEchoResponse;
+import com.yejin.stackwiseapi.api.rest.algorithm.dto.RestHelloResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;

@@ -25,7 +25,7 @@ mybatis:
 springdoc:
   #Swagger UI 설정
   swagger-ui:
-#    path: /swagger-ui.html
+    #    path: /swagger-ui.html
     path: /yejinggolcho               # Swagger UI 경로
     disable-swagger-default-url: true # 기본 Path 바꾸려면 항상 이 값을 활성화
     tags-sorter: alpha                # 태그 알파벳 정렬
@@ -36,7 +36,7 @@ springdoc:
     try-it-out-enabled: true          # Try it out 버튼 기본 활성화
     filter: true                      # 검색 필터 표시
 
-#API 문서 설정
+  #API 문서 설정
   api-docs:
     path: /v3/api-docs                # OpenAPI JSON 경로
 
@@ -56,3 +56,6 @@ logging:
         orm:
           jdbc:
             bind: trace
+
+server:
+  port: 18100

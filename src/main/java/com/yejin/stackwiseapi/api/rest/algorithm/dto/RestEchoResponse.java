@@ -1,4 +1,4 @@
-package com.yejin.stackwiseapi.api.rest.dto;
+package com.yejin.stackwiseapi.api.rest.algorithm.dto;
 
 import java.time.LocalDateTime;
 
